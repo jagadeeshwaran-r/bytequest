@@ -405,10 +405,7 @@ async function run(submit,{forceBrowser=false,sourceOverride=null}={}){
       notify("Private test acceptance currently supports Java only.");
     }else if(accepted&&submit)completeQuest(p);
     else if(accepted){
-      const note=document.createElement("p");note.className="run-sample-note";
-      note.textContent="Run passed. This is a test run, not a recorded solve. Choose Submit to save your solution and update your profile.";
-      output.append(note);
-      notify("Samples passed! Use Submit to record your solve.");
+      notify("Samples passed!");
     }
   }catch(error){if(epoch===runEpoch){if(submit&&language==="java")rememberJavaSubmit(p,source,"runtime_error",0,cases.length,null,customCases.length);const message=language!=="java"&&error?.name==='TimeoutError'?"Compiler request timed out. Your code is saved. Please try again shortly.":String(error.message||error);$("resultOutput").textContent=message;notify(message);}}
   finally{if(epoch===runEpoch){clearTimeout(watchdog);setBusy(false);$("runStatus").textContent=languages[language].name+(language==="java"?" · browser compiler":" · online via Wandbox");updateStats();persist();}}
