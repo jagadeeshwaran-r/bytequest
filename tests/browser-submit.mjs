@@ -53,6 +53,7 @@ assert.equal(blocksEditorShortcut('v',false),false);
 for(const input of ['insertFromPaste','insertFromPasteAsQuotation','insertFromDrop','insertFromYank','deleteByCut'])assert.equal(blocksEditorBeforeInput(input),true);
 assert.equal(blocksEditorBeforeInput('insertText'),false);
 const app=readFileSync('dist/app.js','utf8'),editor=readFileSync('dist/editor-tools.js','utf8');
+assert.doesNotMatch(app,/run-sample-note|This is a test run, not a recorded solve|Use Submit to record your solve/,'Successful Run must not display redundant submission guidance');
 assert.match(app,/usesRemoteSubmit\(language,Boolean\(cloud\.user\),submit\)/,'Remote selection must use the shared policy');
 assert.match(app,/browserSubmissionVerdict\(p,passed,cases\.length,customCases\.length\)/,'Local result must be labeled as practice');
 assert.ok(!app.includes('cloud.request("hidden-submit"'),'Java browser Submit must never call hidden-submit');
