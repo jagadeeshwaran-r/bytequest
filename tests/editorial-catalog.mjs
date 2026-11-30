@@ -46,4 +46,7 @@ assert.ok(css.includes('#mapView .catalog-search-wrap'));
 assert.ok(css.includes('#practiceView :is(.reference-lock,.reference-unlocked)'));
 assert.ok(css.includes('@media(max-width:620px)'));
 assert.ok(css.includes('prefers-reduced-motion'));
+const workspaceHtml=readFileSync('dist/index.html','utf8');
+assert.deepEqual([...workspaceHtml.matchAll(/data-tab="([^"]+)"/g)].map(match=>match[1]),['problem','submissions'],'Problem workspace exposes only Description and Submissions');
+assert.ok(!app.includes("tab='learn';renderLearning()"),'Accepted submissions must not reopen a removed Editorial tab');
 console.log('PASS: Editorial frontend gate, authenticated reference fetch, catalog search and responsive presentation.');
