@@ -23,7 +23,7 @@ assert.ok(!busy.includes('readOnly=!accountReady')&&!busy.includes('readOnly=val
 const account=source.slice(source.indexOf('async function changeAccount(user)'),source.indexOf('async function syncCloud()'));
 assert.match(account,/renderPractice\(\);\s*\$\("codeEditor"\)\.readOnly=false;/,'Account loading must not make the editor read-only');
 assert.ok(!account.includes('readOnly=true'),'Account network requests must not strand editor input');
-assert.ok(source.includes('Run passed. This is a test run, not a recorded solve.'),'Passing Run must clearly distinguish testing from recorded Submit');
+assert.match(source,/else if\(accepted&&submit\)completeQuest\(p\);\s*else if\(accepted\)\{\s*notify\("Samples passed!"\);\s*\}/,'Successful Run must only notify, while recorded completion requires Submit');
 
 const submit=source.slice(source.indexOf('async function submitOnline('),source.indexOf('function logAttempt('));
 assert.ok(submit.indexOf('await requestSubmission(')<submit.indexOf('setBusy(true)'),
