@@ -41,6 +41,23 @@ export function mountShell(){
  document.documentElement.removeAttribute('data-account-pending');
  const tools=document.createElement('div');tools.className='header-tools';tools.innerHTML='<div class="friend-search"><input id="headerPeople" aria-label="Find friends by username or ID" placeholder="Find friends…" autocomplete="off" maxlength="50" aria-controls="headerResults" aria-expanded="false"><div id="headerResults" class="header-popover" hidden></div></div>';
  toggle.closest('.profile-dropdown').before(tools);
+ // The header and account menu share the same persisted theme controller.
+ const themeSwitch=document.createElement('div');
+ themeSwitch.className='header-theme-switch';
+ themeSwitch.setAttribute('role','group');
+ themeSwitch.setAttribute('aria-label','Color theme');
+ themeSwitch.innerHTML='<button type="button" data-header-theme="light" aria-label="Light mode" title="Light mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg></button><button type="button" data-header-theme="dark" aria-label="Dark mode" title="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg></button>';
+ tools.append(themeSwitch);
+ const headerChoices=[...themeSwitch.querySelectorAll('[data-header-theme]')];
+ const menuChoices=[...menu.querySelectorAll('[data-theme-choice]')];
+ function syncTheme(){
+  const {theme,themePreference}=document.documentElement.dataset;
+  headerChoices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.headerTheme===theme)));
+  menuChoices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===(themePreference||'system'))));
+ }
+ headerChoices.forEach(b=>b.onclick=()=>{window.bytequestTheme(b.dataset.headerTheme);syncTheme();});
+ window.addEventListener('bytequest:theme',syncTheme);
+ syncTheme();
  const cloudHealth=mountCloudHealthNotice(document,tools);
  const $=id=>document.getElementById(id),search=$('headerPeople'),results=$('headerResults');
  function close(){menu.hidden=true;toggle.setAttribute('aria-expanded','false');}
@@ -49,7 +66,7 @@ export function mountShell(){
  search.oninput=()=>{clearTimeout(timer);const query=search.value.trim(),ticket=++epoch;results.hidden=!query;search.setAttribute('aria-expanded',String(!!query));if(!query)return;results.textContent=!cloud?.user?'Sign in to find friends.':query.length<2?'Type at least two characters.':'Searching…';if(!cloud?.user||query.length<2)return;timer=setTimeout(async()=>{try{const r=await cloud.request('search',{query});if(ticket!==epoch)return;results.innerHTML=r.users.length?r.users.map(p=>'<a class="friend-result" href="./community.html#user/'+encodeURIComponent(p.username)+'"><strong>'+h(p.display_name)+'</strong><small>@'+h(p.username)+'</small></a>').join(''):'No matching profiles.';}catch(e){if(ticket===epoch)results.textContent=e.message;}},300);};
  toggle.onclick=()=>{hidePanels();menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden));};
  document.addEventListener('click',e=>{if(!e.target.closest('.profile-dropdown'))close();if(!e.target.closest('.header-tools'))hidePanels();});document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();hidePanels();}});
- menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));menu.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>{window.bytequestTheme(b.dataset.themeChoice);menu.querySelectorAll('[data-theme-choice]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));menuChoices.forEach(b=>b.onclick=()=>{window.bytequestTheme(b.dataset.themeChoice);syncTheme();});
  return {connect(c){cloud=c;c.onHealth=signal=>cloudHealth.update(signal);setAdmin(false);mountAccountDeletion(c);tracker=mountPresence(c);chat=mountChat(c,{notify:(friend,options)=>typeof friend==='string'?alert(friend):toasts.show(friend,options)});friends=mountLiveEvents(c,{onBatch:batch=>{chat.unread(batch.unread,batch.updatesUnread);chat.signals(batch.chatSignals);for(const item of batch.announcements||[])chat.receiveAnnouncement(item);for(const event of batch.events||[]){if(event.kind==='friend_online'){
    // Only currently active recipients see ephemeral online alerts. The backend
    // has already checked recipient and actor presence; this guards tab resumes.

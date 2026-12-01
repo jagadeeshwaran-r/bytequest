@@ -339,3 +339,5 @@ try {
 } finally {rmSync("build",{recursive:true,force:true});}
 
 import './studio-builder.mjs';
+
+import './header-theme-switch.mjs';
