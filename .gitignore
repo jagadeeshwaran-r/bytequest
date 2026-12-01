@@ -2,3 +2,14 @@ build/
 node_modules/
 *.zip
 .DS_Store
+
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*service-account*.json
+*serviceAccount*.json
+.supabase/
+supabase/.temp/
