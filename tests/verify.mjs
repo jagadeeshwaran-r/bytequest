@@ -337,3 +337,5 @@ try {
   console.log("✓ Compile diagnostics, wrong answers, runtime exceptions, index ordering, escaped strings, console capture, input validation and static assets.");
   console.log("PASS: "+problems.length+" real Java solutions / "+cases+" built-in test cases.");
 } finally {rmSync("build",{recursive:true,force:true});}
+
+import './studio-builder.mjs';
