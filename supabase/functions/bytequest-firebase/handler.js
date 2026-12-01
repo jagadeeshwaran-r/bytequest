@@ -9,7 +9,7 @@ import {validateProgress,blankProgress} from "./domain/progress.js";
 import {maintenanceState,publicMaintenanceStatus,maintenanceAdminResponse,validateMaintenanceSettings,maintenanceBlocksAction} from "./domain/maintenance.js";
 export class HttpError extends Error{constructor(status,message){super(message);this.status=status;}}
 async function readBody(req){
-  if(!req.headers.get("content-type")?.toLowerCase().startsWith("application/json"))throw new HttpError(415,"Send JSON data.");
+  if(req.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json")throw new HttpError(415,"Send JSON data.");
   const declared=Number(req.headers.get("content-length"));if(declared>1200000)throw new HttpError(413,"The request is too large.");
   const reader=req.body?.getReader();if(!reader)throw new HttpError(400,"Send a request body.");
   const chunks=[];let size=0;
@@ -22,7 +22,7 @@ function integer(value,max=Number.MAX_SAFE_INTEGER){return Number.isSafeInteger(
 export function createHandler({projectId,allowedOrigins,verifyToken,db,privateJudge,onlineJudge,deleteFirebaseAccount,benchmarkJudge,allowExternalHiddenJudge=false}){
   return async req=>{
     const origin=req.headers.get("origin");
-    const headers={"Content-Type":"application/json","Cache-Control":"no-store","Vary":"Origin"};
+    const headers={"Content-Type":"application/json","Cache-Control":"no-store","Vary":"Origin","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
     if(origin&&allowedOrigins.includes(origin))Object.assign(headers,{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Max-Age":"600"});
     const reply=(status,value)=>new Response(JSON.stringify(value),{status,headers});
     if(origin&&!allowedOrigins.includes(origin))return reply(403,{error:"This website is not allowed."});
