@@ -68,3 +68,35 @@ html[data-theme] .community-page #profileContent .profile-summary-grid .streak-a
  .community-page #profileContent .recent-solves li a{grid-template-columns:22px minmax(0,1fr) 44px 56px!important}
  .community-page #profileContent .profile-expertise{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Profile presentation refinements. Existing streak-award artwork and styles
+   above are intentionally unchanged. */
+.community-page #profileContent .profile-title{display:flex;flex-wrap:wrap;align-items:center;column-gap:9px!important;row-gap:4px!important}
+.community-page #profileContent .profile-title .rank-name-text{min-width:0;overflow-wrap:anywhere}
+.community-page #profileContent .profile-username-line{align-items:center;gap:7px!important;flex-wrap:wrap}
+.community-page #profileContent .profile-overview .profile-metrics .social-stat b{font-variant-numeric:tabular-nums lining-nums}
+.community-page #profileContent .profile-overview .profile-metrics .streak-reset time{background:transparent!important;border-color:transparent!important;padding:1px 2px!important}
+.community-page #profileContent .profile-calendar-section .calendar-day:not(.solved):not(.future){background:var(--surface-2);border-color:color-mix(in srgb,var(--text) 20%,var(--border))}
+.community-page #profileContent .profile-calendar-section .calendar-day.future{background:transparent!important;border:1px dashed var(--border)!important;opacity:.45}
+.community-page #profileContent .profile-bottom-grid{grid-template-columns:minmax(0,1fr)}
+.community-page #profileContent .profile-bottom-grid #profileAnalytics{grid-row:1}
+.community-page #profileContent .recent-solves li a{grid-template-columns:32px minmax(0,1fr) 75px minmax(70px,auto)!important;gap:10px!important}
+.community-page #profileContent .profile-bottom-grid #profileAnalytics .chart-heading{align-items:center;justify-content:space-between;flex-wrap:wrap}
+.community-page #profileContent .profile-bottom-grid #profileAnalytics .chart-filters{width:auto;justify-content:flex-end;flex:1 1 auto;gap:8px!important}
+.community-page #profileAnalytics .rhythm-advanced{max-width:100%;min-width:0}
+.community-page #profileAnalytics .rhythm-advanced summary{cursor:pointer;padding:7px 10px;border:1px solid var(--border);border-radius:8px;color:var(--muted);font:500 11px/1.5 var(--font-sans)}
+.community-page #profileAnalytics .rhythm-advanced[open]{flex-basis:100%}
+.community-page #profileAnalytics .rhythm-advanced-fields,.community-page #profileAnalytics .rhythm-custom-dates{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.community-page #profileAnalytics .rhythm-custom-dates{flex-basis:100%;justify-content:flex-end}
+.community-page #profileAnalytics .rhythm-custom-dates label{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.community-page #profileAnalytics .chart-filters [hidden],.community-page #profileAnalytics [hidden]{display:none!important}
+.community-page #profileAnalytics #graphRange{min-width:128px}
+.community-page #profileAnalytics .rhythm-range-error{font-size:12px;color:var(--text);margin:8px 0}
+.community-page #profileContent .profile-bottom-grid #profileAnalytics #frequencyChart{min-width:480px;max-height:280px!important}
+.community-page #profileAnalytics #dashboardMessage:empty{display:none}
+.community-page #profileAnalytics .chart-footnote{margin-top:8px!important}
+@media(max-width:650px){
+ .community-page #profileContent .profile-bottom-grid #profileAnalytics .chart-filters{justify-content:flex-start;flex-basis:100%}
+ .community-page #profileAnalytics .rhythm-custom-dates{justify-content:flex-start}
+ .community-page #profileContent .recent-solves li a{grid-template-columns:22px minmax(0,1fr) 44px 56px!important;gap:6px!important}
+}

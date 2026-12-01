@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {latestActiveMonth,bucketSolves,chartValues,chartDomain,straightPath,visiblePeriodCount,topicProgress} from '../dist/dashboard-model.js';
+import {rollingSolveRange,rangeKeys,latestActiveMonth,bucketSolves,chartValues,chartDomain,straightPath,visiblePeriodCount,topicProgress} from '../dist/dashboard-model.js';
 import {analyticsMarkup} from '../dist/profile-analytics.js';
 
 const now=Date.UTC(2026,10,17,0,0,0);
@@ -91,3 +91,29 @@ assert.ok(html.includes('topic-directory.css?v=topic-directory-1'));
 assert.ok(css.includes('.graph-precise-line'));
 assert.ok(css.includes('@media(max-width:600px)'));
 console.log('PASS: exact integer graph, cumulative comparison, UTC future clip, published-catalog topic progress and friend controls.');
+
+const rolling=rollingSolveRange(30,dec1);
+assert.deepEqual(rolling,{start:'2026-11-02',end:'2026-12-01'});
+const acrossMonth=bucketSolves([...novemberHistory,{day:'2026-12-01',topic:'Arrays'},{day:'2026-12-02',topic:'Arrays'}],{...rolling,now:dec1});
+assert.equal(acrossMonth.keys.length,30);
+assert.equal(acrossMonth.total,3);
+assert.equal(acrossMonth.values.at(-1),1);
+assert.equal(bucketSolves(novemberHistory,{...rolling,topic:'Strings',now:dec1}).total,1);
+assert.equal(rangeKeys('2024-02-28','2024-03-01',dec1).length,3);
+assert.equal(rangeKeys('2026-12-01','2026-12-01',dec1).length,1);
+assert.equal(rangeKeys(...Object.values(rollingSolveRange(90,dec1)),dec1).length,90);
+assert.equal(rangeKeys(...Object.values(rollingSolveRange(365,dec1)),dec1).length,365);
+assert.throws(()=>rangeKeys('2026-11-31','2026-12-01',dec1));
+assert.throws(()=>rangeKeys('2026-12-01','2026-12-02',dec1));
+assert.throws(()=>rangeKeys('2026-12-01','2026-11-30',dec1));
+assert.throws(()=>rangeKeys('2025-01-01','2026-12-01',dec1));
+assert.match(analyticsMarkup,/id="graphRange"[^>]*><option value="30">Last 30 days/);
+assert.ok(analyticsMarkup.includes('Advanced filters'));
+assert.ok(analyticsMarkup.includes('id="graphCustomDates"'));
+assert.ok(!analyticsMarkup.includes('id="graphForecast" type="checkbox" checked'));
+assert.ok(dashboard.includes("calendar?$('graphMode').value:'daily'"));
+assert.ok(dashboard.includes('this.displayMode=opts.mode'));
+assert.ok(html.includes('profile-unified.css?v=1&amp;polish=1'));
+console.log('PASS: rolling profile ranges, UTC month boundaries, custom range limits and compact filter controls.');
+
+assert.equal(bucketSolves(novemberHistory,{...rolling,mode:'monthly',month:'',year:0,now:dec1}).total,2,'Rolling ranges ignore inactive calendar settings');
