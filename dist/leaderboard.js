@@ -1,4 +1,4 @@
-import {mountShell} from './shell.js?v=quiet-2&online-alerts=1&theme-switch=1';
+import {mountShell} from './shell.js?v=quiet-2&online-alerts=1&theme-switch=1&account-menu=1';
 import {Cloud} from './cloud.js?v=outage-1';
 import {leaderboardRow,latestLeaderboard,rankingCachePlan} from './leaderboard-model.js?v=avatar-1';
 import {createViewCache} from './view-cache.js?v=avatar-1';
@@ -72,7 +72,7 @@ async function load({force=false}={}){
 }
 async function accountChanged(){
  const ticket=++accountGeneration;loader.cancel();const nextOwner=cloud.user?.id||null;if(lastOwner&&lastOwner!==nextOwner)cache.clearOwner(lastOwner);lastOwner=nextOwner;renderedBoardKey='';shell.setAccount(cloud.user);shell.setAdmin(false);clearResults();const signedIn=!!cloud.user;
- $('leaderAuthMessage').hidden=signedIn;$('leaderSignedOut').hidden=signedIn;$('leaderSignedIn').hidden=!signedIn;$('communityAccount').textContent=signedIn?'Sign out':'Sign in with Google';
+ $('leaderAuthMessage').hidden=signedIn;$('leaderSignedOut').hidden=signedIn;$('leaderSignedIn').hidden=!signedIn;$('communityAccount').textContent=signedIn?'Log out':'Sign in with Google';
  if(!signedIn){setMessage('Sign in to see the community and your friends.');return;}
  // Show cached rankings immediately; load verified profile details independently.
  // Neither the account response nor notifications are cached.
