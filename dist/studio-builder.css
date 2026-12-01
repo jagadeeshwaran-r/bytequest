@@ -1,0 +1,40 @@
+/* Compact, isolated Studio layout; use the existing theme tokens. */
+body[data-page="studio"] #studioWorkspace{max-width:960px;margin:0 auto}
+body[data-page="studio"] #studioView .section-heading{max-width:960px;margin-inline:auto}
+body[data-page="studio"] #problemForm #studioFields{display:block;min-width:0;border:0;padding:0}
+body[data-page="studio"] .builder-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0}
+body[data-page="studio"] .builder-nav button{white-space:normal;min-height:42px;font-size:12px;padding:8px}
+body[data-page="studio"] .builder-nav button[aria-current="step"]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+body[data-page="studio"] .builder-panel{display:grid;gap:16px;padding:24px;border-radius:12px;min-width:0}
+body[data-page="studio"] .builder-panel[hidden],body[data-page="studio"] .builder-panel [hidden],body[data-page="studio"] .builder-step-actions [hidden]{display:none!important}
+body[data-page="studio"] .builder-panel h3,body[data-page="studio"] .builder-panel h4{font-family:var(--font-sans,system-ui);font-weight:600;margin:0;color:var(--text)}
+body[data-page="studio"] .builder-panel h3{font-size:20px}
+body[data-page="studio"] .builder-panel h4{font-size:14px}
+body[data-page="studio"] .builder-panel label{display:grid;gap:6px;min-width:0;font-size:13px;color:var(--text)}
+body[data-page="studio"] .builder-panel .checkbox-label{display:flex;align-items:center;gap:8px}
+body[data-page="studio"] .builder-panel :is(input:not([type=checkbox]),select,textarea){width:100%;min-width:0;box-sizing:border-box;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:13px}
+body[data-page="studio"] .builder-panel textarea{min-height:64px;resize:vertical}
+body[data-page="studio"] .builder-panel :is(#pStarter,#pReference){min-height:180px;font-family:var(--font-mono,monospace)}
+body[data-page="studio"] .builder-panel :is(#pDescription,#pIdea,#pConstraints){font-family:var(--font-sans,system-ui)}
+body[data-page="studio"] .builder-panel .form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+body[data-page="studio"] .builder-list{display:grid;gap:12px}
+body[data-page="studio"] .builder-param{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+body[data-page="studio"] .builder-case{display:grid;gap:12px;border:1px solid var(--border);border-radius:10px;padding:14px}
+body[data-page="studio"] .builder-case-head,body[data-page="studio"] .builder-group-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body[data-page="studio"] .builder-group-heading{margin-top:8px;color:var(--muted);font-size:12px}
+body[data-page="studio"] .builder-value{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+body[data-page="studio"] .builder-note{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+body[data-page="studio"] .builder-advanced{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--surface)}
+body[data-page="studio"] .builder-advanced summary{cursor:pointer;color:var(--text);font-size:13px;font-weight:500}
+body[data-page="studio"] .builder-advanced[open]>:not(summary){margin-top:12px}
+body[data-page="studio"] .builder-tools{margin:10px 0}
+body[data-page="studio"] .builder-tools button{margin-right:6px}
+body[data-page="studio"] .builder-preview{display:grid;gap:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+body[data-page="studio"] .builder-preview p{margin:0}
+body[data-page="studio"] .builder-error{color:var(--danger,#b33);font-size:13px;margin:8px 0}
+body[data-page="studio"] .builder-error:empty{display:none}
+body[data-page="studio"] .builder-panel [aria-invalid=true]{outline:1px solid var(--danger,#b33)}
+body[data-page="studio"] .builder-step-actions{display:flex;justify-content:space-between;margin:12px 0}
+body[data-page="studio"] #problemForm .studio-actions{position:sticky;bottom:0;z-index:5;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body[data-page="studio"] #problemForm .studio-status{margin:12px 0;color:var(--text)}
+@media(max-width:650px){body[data-page="studio"] .builder-nav{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-page="studio"] .builder-panel{padding:14px}body[data-page="studio"] .builder-param{grid-template-columns:1fr 1fr}body[data-page="studio"] .builder-param button{grid-column:1/-1}body[data-page="studio"] #problemForm .studio-actions{position:static}}
