@@ -41,13 +41,18 @@ export function mountStudioBuilder({getNormalize,setNormalize,isCorrection}){
  panels[4].append(el('p','builder-note','Publishing requires a passing reference solution for every public and private case. Private cases are never part of the public library.'));
  const raw=el('details','builder-advanced builder-raw');raw.append(el('summary','','Advanced data editor (JSON)'));
  move(raw,'pParams','pTests','pHiddenTests','pExampleExplanations');panels[2].append(raw);
- const rawApply=button('Apply advanced data',()=>{render();dirty();});raw.append(rawApply);
+ const rawApply=button('Apply advanced data',()=>{
+  try{const p=read('pParams'),cases=[...read('pTests'),...read('pHiddenTests')];if(!Array.isArray(p)||cases.some(c=>!Array.isArray(c?.args)||c.args.length!==p.length))throw Error('Every case must match the number of parameters.');}
+  catch(e){errors.textContent=e.message;return;}
+  render();dirty();
+ });raw.append(rawApply);
  raw.addEventListener('input',e=>{if(e.isTrusted){rawPending=true;errors.textContent='Apply advanced data before continuing.';}});
  const errors=el('p','builder-error');errors.setAttribute('role','alert');
  const validation=$('studioValidation'),status=$('studioStatus');
  const footer=el('div','builder-step-actions'),back=button('← Back',()=>show(active-1)),next=button('Next →',()=>show(active+1));
  footer.append(back,next);
- fields.replaceChildren(nav,...panels,errors,footer);
+ panels[2].append(errors);
+ fields.replaceChildren(nav,...panels,footer);
  const actions=form.querySelector('.studio-actions');actions.before(status,validation);
  const workspace=$('studioWorkspace'),toolbar=workspace.querySelector('.studio-toolbar'),tools=el('details','builder-advanced builder-tools');
  tools.append(el('summary','','Import, export and administration'));
@@ -96,12 +101,12 @@ export function mountStudioBuilder({getNormalize,setNormalize,isCorrection}){
   for(const [i,p] of values.entries()){
    const name=input(p.name??'','nums'),type=select(parameterTypes,p.type),r=el('div','builder-param');
    paramRows.push({name,type});
-   r.append(field('Name',name),field('Type',type),button('Remove',()=>{sync();const list=params();list.splice(i,1);put('pParams',list);for(const id of ['pTests','pHiddenTests']){const cases=read(id);for(const c of cases)c.args.splice(i,1);put(id,cases);}render();maybeGenerate();dirty();}));
+   r.append(field('Name',name),field('Type',type),button('Remove',()=>{if(rawPending||rawError)return;sync();const list=params();list.splice(i,1);put('pParams',list);for(const id of ['pTests','pHiddenTests']){const cases=read(id);for(const c of cases)c.args.splice(i,1);put(id,cases);}render();maybeGenerate();dirty();}));
    name.oninput=()=>{sync();maybeGenerate();};
    name.onchange=()=>{sync();renderCases();};
    type.onchange=()=>{sync();renderCases();maybeGenerate();dirty();};paramHost.append(r);
   }
-  const add=button('+ Add parameter',()=>{sync();const list=params();if(list.length>=6)return;list.push({name:'arg'+(list.length+1),type:'int'});put('pParams',list);render();maybeGenerate();dirty();});add.disabled=values.length>=6;paramHost.append(add);
+  const add=button('+ Add parameter',()=>{if(rawPending||rawError)return;sync();const list=params();if(list.length>=6)return;list.push({name:'arg'+(list.length+1),type:'int'});put('pParams',list);render();maybeGenerate();dirty();});add.disabled=values.length>=6;paramHost.append(add);
  }
  function renderCases(){
   if(rawError||rawPending)return;
@@ -110,20 +115,30 @@ export function mountStudioBuilder({getNormalize,setNormalize,isCorrection}){
    const cases=read(id);const heading=el('div','builder-group-heading');heading.append(el('h4','',kind==='public'?'Public cases':'Private hidden cases'),el('span','',String(cases.length)+' cases'));caseHost.append(heading);
    for(const [i,c] of cases.entries()){
     const box=el('section','builder-case'),head=el('div','builder-case-head'),label=input(c.label??'','Optional case name');
-    head.append(el('strong','',(kind==='public'&&i<2?'Example ':'Case ')+(i+1)),button('Remove',()=>{sync();const list=read(id);list.splice(i,1);put(id,list);if(kind==='public'&&i<2){const ex=read('pExampleExplanations');ex.splice(i,1);put('pExampleExplanations',ex);}render();dirty();}));box.append(head,field('Case name',label));
+    head.append(el('strong','',(kind==='public'&&i<2?'Example ':'Case ')+(i+1)),button('Remove',()=>{if(rawPending||rawError)return;sync();const list=read(id);list.splice(i,1);put(id,list);if(kind==='public'&&i<2){const ex=read('pExampleExplanations');ex.splice(i,1);put('pExampleExplanations',ex);}render();dirty();}));head.append(button(kind==='public'?'Make private':'Make public',()=>{
+     if(rawPending||rawError)return;sync();const list=read(id),otherId=kind==='public'?'pHiddenTests':'pTests',other=read(otherId);if(other.length>=100)return;
+     other.push(list.splice(i,1)[0]);put(id,list);put(otherId,other);
+     if(kind==='public'&&i<2){const ex=read('pExampleExplanations');ex.splice(i,1);put('pExampleExplanations',ex);}
+     render();dirty();
+    }));box.append(head,field('Case name',label));
     const args=current.map((p,j)=>valueControl(p.type,c.args?.[j],p.name||'Argument '+(j+1)));
     const expected=valueControl(expectedType($('pReturns').value,normalize),c.expected,'Expected output');
     for(const v of [...args,expected])box.append(v.wrap);
     caseRows.push({kind,label,args,expected});caseHost.append(box);
     box.addEventListener('input',sync);
    }
-   const add=button(kind==='public'?'+ Add public case':'+ Add private case',()=>{sync();const list=read(id);if(list.length>=100)return;list.push({args:current.map(()=>''),expected:'',label:''});put(id,list);render();dirty();});add.disabled=cases.length>=100;caseHost.append(add);
+   const add=button(kind==='public'?'+ Add public case':'+ Add private case',()=>{if(rawPending||rawError)return;sync();const list=read(id);if(list.length>=100)return;list.push({args:current.map(()=>''),expected:'',label:''});put(id,list);render();dirty();});add.disabled=cases.length>=100;caseHost.append(add);
   }
   const ex=read('pExampleExplanations');explanationHost.replaceChildren();explanationRows=[0,1].map(i=>area(ex[i]||'','Explain why this output is correct.'));
   explanationRows.forEach((n,i)=>{explanationHost.append(field('Example '+(i+1),n));n.oninput=sync;});
  }
  function review(){
   preview.replaceChildren(el('h4','',$('pTitle').value||'Untitled problem'),el('p','',$('pDifficulty').value+' · '+($('pTopic').value||'No category')),el('p','',$('pDescription').value||'No problem statement yet.'),el('h4','','Constraints'),el('p','',$('pConstraints').value||'Not provided'),el('p','builder-note',caseRows.filter(r=>r.kind==='public').length+' public cases · '+caseRows.filter(r=>r.kind==='hidden').length+' private cases'));
+  const publicRows=caseRows.filter(r=>r.kind==='public').slice(0,2);
+  for(const [i,r] of publicRows.entries()){
+   const example=el('div','builder-case');example.append(el('strong','','Example '+(i+1)),el('p','','Input: '+r.args.map((v,j)=>(params()[j]?.name||'arg'+(j+1))+' = '+v.control.value).join(', ')),el('p','','Output: '+r.expected.control.value));
+   if(explanationRows[i]?.value)example.append(el('p','',explanationRows[i].value));preview.append(example);
+  }
   correction.hidden=!isCorrection();
   $('saveProblemBtn').textContent=$('pPublished').checked?'Publish problem':'Save draft';
  }
