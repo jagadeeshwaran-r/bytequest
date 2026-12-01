@@ -19,9 +19,9 @@ export async function submitSolution({owner,body,db,benchmarkJudge,privateJudge,
  const data=validateSubmission(body),existing=await db.existingSubmission(owner,data.nonce);
  if(existing){
   const wasPublicOnly=existing.benchmark_version==='bq-public-only-v1';
-  if(existing.problem_id!==data.problemId||existing.source!==data.source||
+  if(existing.problem_id!==data.problemId||existing.problem_revision!==data.revision||existing.source!==data.source||
      existing.language!==data.language||wasPublicOnly!==(data.scope==='public'))
-    throw new HttpError(409,'This retry does not match the original submission or verification scope.');
+    throw new HttpError(409,'This retry does not match the original submission, problem revision or verification scope.');
   return{accepted:true,status:'accepted',submission:publicOwn(existing),
     verificationScope:wasPublicOnly?'public':'complete',
     message:wasPublicOnly?'Your public-test acceptance is already saved. Hidden tests were not checked.':'Your accepted submission is already saved.'};
