@@ -7,7 +7,7 @@ import {hydrateRecentProblemNumbers} from './profile-extras.js?v=profile-compact
 import {profileDetails} from './profile-fields.js?v=profile-github-1';
 import {rankCup} from './rewards.js?v=upgrade-2';
 import {receivedPresence,presenceOnline,relativeTime,profilePreferences} from './presence-model.js?v=social-1';
-import {Dashboard} from './dashboard.js?v=topic-directory-1&rhythm-motion=2';
+import {Dashboard} from './dashboard.js?v=topic-directory-1&rhythm-motion=2&month-boundary=1';
 import {analyticsMarkup} from './profile-analytics.js?v=topic-directory-1&rhythm-motion=2';
 import {mountShell} from './shell.js?v=quiet-2&online-alerts=1';
 import {prepareAvatar} from './avatar-upload.js';
