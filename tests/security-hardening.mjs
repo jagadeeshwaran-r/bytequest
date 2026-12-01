@@ -141,7 +141,13 @@ const req=(payload,headers={})=>mockHandler(new Request("https://fixture.invalid
 }));
 const runData={action:"native-run",problemId:p.id,revision:1,language:"python",
  source:"print(1)",cases,user_id:"firebase:fixture:victim",admin:true,origin:"https://evil.invalid"};
-assert.equal((await req(runData)).status,200);
+const goodRun=await req(runData);
+assert.equal(goodRun.status,200);
+assert.equal(goodRun.headers.get("x-content-type-options"),"nosniff");
+assert.equal(goodRun.headers.get("referrer-policy"),"no-referrer");
+assert.equal(goodRun.headers.get("cache-control"),"no-store");
+assert.equal((await req(runData,{"content-type":"application/json-malicious"})).status,415);
+assert.equal((await req(runData,{"content-type":"application/jsonp"})).status,415);
 assert.equal(compiles,1);
 assert.equal((await req(runData,{authorization:"Bearer forged"})).status,401);
 assert.equal((await req(runData,{origin:"https://evil.invalid"})).status,403);
@@ -165,6 +171,11 @@ for(const file of filesUnder("dist")){
  const content=readFileSync(file,"utf8");
  assert.ok(!/\bsb_secret_[A-Za-z0-9_-]+/.test(content),file+" bundles a Supabase secret key.");
  assert.ok(!/\bSUPABASE_SERVICE_ROLE_KEY\s*=/.test(content),file+" bundles a service-role credential.");
+ // Detect legacy Supabase service-role JWTs even when the variable name is absent.
+ for(const match of content.matchAll(/\beyJ[A-Za-z0-9_-]+\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+\b/g)){
+  let claims;try{claims=JSON.parse(Buffer.from(match[1],"base64url").toString("utf8"));}catch{continue;}
+  assert.notEqual(claims?.role,"service_role",file+" bundles a legacy Supabase service-role JWT.");
+ }
  assert.ok(!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(content),file+" bundles a private key.");
 }
 const entry=readFileSync("supabase/functions/bytequest-firebase/index.ts","utf8");

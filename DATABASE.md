@@ -15,7 +15,7 @@ This guide describes the current Firebase identity and Supabase data architectur
 | Function entrypoint / import map | `index.ts` / `deno.json` |
 | Browser SDKs | Firebase 13.3.0; server dependencies pinned in `deno.json` |
 
-`dist/firebase-config.js` contains public Firebase web configuration. Keep its server copy, `supabase/functions/bytequest-firebase/domain/firebase-config.js`, identical; account deletion uses that project’s public web API key. `dist/config.js` contains the Supabase URL and a browser-safe publishable key. These files must never contain a service account, private key, OAuth client secret or Supabase service credential.
+`dist/firebase-config.js` contains public Firebase web configuration. Keep the project identity aligned with the server copy, `supabase/functions/bytequest-firebase/domain/firebase-config.js`. Account deletion supports a separate `BYTEQUEST_FIREBASE_SERVER_API_KEY` Edge Function secret. Until configured, it falls back to the existing public key for compatibility. Configure and test the server key before adding browser-only HTTP referrer restrictions. See `SECURITY.md` for the rollout sequence. `dist/config.js` contains the Supabase URL and a browser-safe publishable key. These files must never contain a service account, private key, OAuth client secret or Supabase service credential.
 
 For a separate deployment, create your own projects, replace the public configuration, update the fixed Firebase project in the function entrypoint, enable Google's sign-in provider, and configure Firebase authorized domains. Update the function's exact `allowedOrigins` list for that deployment. Localhost is not allowed by the production API.
 
