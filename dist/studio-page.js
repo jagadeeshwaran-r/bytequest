@@ -3,7 +3,7 @@
 // previously crashed before Firebase could restore an existing session.
 import {Cloud} from './cloud.js?v=outage-1';
 import {Studio} from './studio.js?v=studio-auth-1&feature=rich-statements-1&auth-ready=1&builder=1&tools=2&align=1';
-import {mountShell} from './shell.js?v=quiet-2&online-alerts=1';
+import {mountShell} from './shell.js?v=quiet-2&online-alerts=1&theme-switch=1';
 
 window.__bytequestStudioStarted=true;
 const $=id=>document.getElementById(id);
