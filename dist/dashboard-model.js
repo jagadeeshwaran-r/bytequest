@@ -11,6 +11,20 @@ export function smoothPath(points){
 }
 
 
+// Start profile charts on the latest month with real activity, not an empty new month.
+// Never select a future or malformed event; manual month changes remain unrestricted.
+export function latestActiveMonth(events=[],now=Date.now()){
+ const today=new Date(now).toISOString().slice(0,10);
+ let latest='';
+ for(const e of events){
+  const day=e?.day;
+  if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||day>today||day<=latest)continue;
+  const time=Date.parse(day+'T00:00:00Z');
+  if(Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===day)latest=day;
+ }
+ return (latest||today).slice(0,7);
+}
+
 // Chart display helpers; data stays an integer number of accepted solves.
 // Cumulative mode starts at zero at the beginning of the chosen window,
 // never silently representing lifetime totals.
