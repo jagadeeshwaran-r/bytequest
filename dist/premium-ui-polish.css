@@ -105,3 +105,30 @@
 @media(prefers-reduced-motion:reduce){
  #mapView .company-overflow-panel{transition:none}
 }
+
+/* Shared compact theme selector; the selected icon uses the monochrome theme. */
+.minimal-header .header-theme-switch{
+ display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;
+ padding:3px;border:1px solid var(--border);border-radius:999px;
+ background:var(--surface-2);box-sizing:border-box;min-width:0;
+}
+.minimal-header .header-theme-switch button{
+ display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;
+ padding:0;margin:0;border:0;border-radius:50%;background:transparent;color:var(--muted);
+ box-shadow:none;cursor:pointer;line-height:1;transition:background .16s,color .16s;
+}
+.minimal-header .header-theme-switch button:hover{background:var(--surface);color:var(--text)}
+.minimal-header .header-theme-switch button[aria-pressed="true"]{background:var(--primary-fill);color:var(--primary-ink)}
+.minimal-header .header-theme-switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.minimal-header .header-theme-switch svg{display:block;width:15px;height:15px;pointer-events:none}
+.minimal-header #profileMenu .theme-choices button[aria-pressed="true"]{background:var(--primary-fill);color:var(--primary-ink);border-color:var(--primary-fill)}
+@media(max-width:1000px){
+ .minimal-header .header-tools .friend-search{min-width:0;flex-shrink:1}
+ .minimal-header .header-tools .friend-search input{max-width:100%;box-sizing:border-box}
+}
+@media(max-width:760px){
+ .minimal-header .header-theme-switch{padding:2px;gap:1px}
+ .minimal-header .header-theme-switch button{width:26px;height:26px;flex-basis:26px}
+ .minimal-header .header-theme-switch svg{width:14px;height:14px}
+}
+@media(prefers-reduced-motion:reduce){.minimal-header .header-theme-switch button{transition:none}}
