@@ -1,5 +1,5 @@
 import {createRhythmMotion} from './rhythm-motion.js?v=2';
-import {latestActiveMonth,bucketSolves,solveEvents,chartValues,chartDomain,straightPath,visiblePeriodCount,topicProgress,forecastSolvePace,smoothPath} from './dashboard-model.js?v=backtested-1&month-boundary=1';
+import {rollingSolveRange,latestActiveMonth,bucketSolves,solveEvents,chartValues,chartDomain,straightPath,visiblePeriodCount,topicProgress,forecastSolvePace,smoothPath} from './dashboard-model.js?v=backtested-1&month-boundary=1&range=1';
 import {escapeHtml as h} from './community-model.js';
 import {topicCoverageSummary,topicExplorerPage} from './topic-explorer.js?v=topics-1';
 const photo=p=>p?.avatar_url&&/^https:\/\//.test(p.avatar_url)?p.avatar_url:'';
@@ -11,9 +11,15 @@ export class Dashboard{
   const now=Date.now();
   const month=getEvents?latestActiveMonth(getEvents()||[],now):new Date(now).toISOString().slice(0,7);
   this.$('graphMonth').value=month;this.$('graphYear').value=Number(month.slice(0,4));
+  const range=this.$('graphRange'),initialRange=rollingSolveRange(30,now);
+  if(range){
+   range.value='30';
+   this.$('graphStart').value=initialRange.start;this.$('graphEnd').value=initialRange.end;
+   this.$('graphStart').max=initialRange.end;this.$('graphEnd').max=initialRange.end;
+  }
   // Profile has graphMeasure; the legacy problem-library dashboard doesn't.
   // Optional controls must not prevent the entire problem page from booting.
-  for(const id of ['graphMode','graphMeasure','graphForecast','graphForecastHorizon','graphMonth','graphYear','graphTopic']){
+  for(const id of ['graphMode','graphMeasure','graphForecast','graphForecastHorizon','graphMonth','graphYear','graphTopic','graphRange','graphStart','graphEnd']){
    const control=this.$(id);
    if(control)control.onchange=()=>this.render();
   }
@@ -55,13 +61,24 @@ export class Dashboard{
 }
 async render(){
   const ticket=++this.epoch,$=this.$,catalog=this.getCatalog(),selected=$('graphTopic').value,topics=[...new Set([...catalog.map(p=>p.topic),...(this.getEvents?.()||[]).map(e=>e.topic)])].filter(Boolean).sort();$('graphTopic').replaceChildren(new Option('All topics',''),...topics.map(t=>new Option(t,t)));if(topics.includes(selected))$('graphTopic').value=selected;
-  const opts={mode:$('graphMode').value,month:$('graphMonth').value,year:Number($('graphYear').value),topic:$('graphTopic').value};$('graphMonth').hidden=opts.mode!=='daily';$('graphYear').hidden=opts.mode==='daily';let own;
+  const range=$('graphRange')?.value||'calendar',calendar=range==='calendar',now=Date.now();
+  const opts={mode:calendar?$('graphMode').value:'daily',month:$('graphMonth').value,year:Number($('graphYear').value),topic:$('graphTopic').value,now};
+  this.displayMode=opts.mode;
+  $('graphMonth').hidden=!calendar||opts.mode!=='daily';$('graphYear').hidden=!calendar||opts.mode==='daily';
+  if($('graphRange')){
+   $('graphMode').hidden=!calendar;$('graphCustomDates').hidden=range!=='custom';
+   const today=new Date(now).toISOString().slice(0,10);
+   $('graphStart').max=today;$('graphEnd').max=today;
+   if(!calendar)Object.assign(opts,range==='custom'?{start:$('graphStart').value,end:$('graphEnd').value}:rollingSolveRange(Number(range),now));
+  }
+  let own;
   const events=this.getEvents?this.getEvents():solveEvents(this.getState(),catalog);
-  try{own=bucketSolves(events,opts);if($('topicBreakdown'))this.paintTopics(topicProgress(catalog,this.topicInsights,events,opts));}catch(e){$('dashboardMessage').textContent=e.message;return;}
+  try{own=bucketSolves(events,opts);if($('topicBreakdown'))this.paintTopics(topicProgress(catalog,this.topicInsights,events,opts));}catch(e){if($('graphRangeError')){$('graphRangeError').textContent=e.message;$('graphRangeError').hidden=false;$('frequencyChart').closest('.graph-scroll').hidden=true;$('graphLegend').hidden=true;$('graphForecastNote').hidden=true;$('dashboardMessage').textContent='';}else $('dashboardMessage').textContent=e.message;return;}
+  if($('graphRangeError')){$('graphRangeError').hidden=true;$('frequencyChart').closest('.graph-scroll').hidden=false;$('graphLegend').hidden=false;}
   const series=[{name:this.name,profile:this.profile,data:own,events,color:'var(--accent)'}];this.draw(series);
   for(const [id,v] of [['dashboardSolved',this.summary?.solved??0],['dashboardActive',this.summary?.active??0],['dashboardPeriod',own.total]])if($(id))$(id).textContent=v;
   if(!this.allowCompare){$('dashboardMessage').textContent='';$('dashboardMessage').hidden=true;return;}
-  const ids=[...this.selected];$('dashboardMessage').textContent=ids.length?'Loading friend activity…':this.cloud.user?'Choose any number of followed friends, or compare all.':'Sign in and follow people to compare activity.';
+  const ids=[...this.selected];$('dashboardMessage').textContent=ids.length?'Loading friend activity…':$('graphRange')?'':this.cloud.user?'Choose any number of followed friends, or compare all.':'Sign in and follow people to compare activity.';
   if(!ids.length)return;
   try{
    const missing=ids.filter(id=>!this.cache.has(id)||Date.now()-this.cache.get(id).at>30000);
@@ -139,13 +156,14 @@ async render(){
 
  draw(series){
   const $=this.$,chart=$('frequencyChart'),baseKeys=series[0].data.keys,w=900,left=38,top=20,plotH=175;
-  const mode=$('graphMode').value,measure=$('graphMeasure')?.value==='cumulative'?'cumulative':'period';
+  const mode=this.displayMode||$('graphMode').value,measure=$('graphMeasure')?.value==='cumulative'?'cumulative':'period';
   const visible=visiblePeriodCount(baseKeys,mode),today=new Date().toISOString().slice(0,10);
   const toggle=$('graphForecast'),toggleLabel=toggle?.closest('.graph-forecast-toggle');
   const horizonSelect=$('graphForecastHorizon');
+  // Forecasts require a daily window containing the current UTC day, including rolling ranges.
   const inCurrentMonth=mode==='daily'&&visible>0&&visible<=baseKeys.length&&baseKeys[visible-1]===today;
   if(toggleLabel)toggleLabel.hidden=!inCurrentMonth;
-  if(horizonSelect)horizonSelect.hidden=!inCurrentMonth;
+  if(horizonSelect)horizonSelect.hidden=!inCurrentMonth||!toggle?.checked;
   const requested=!!toggle?.checked&&inCurrentMonth;
   const chosenDays=Number(horizonSelect?.value)||7;
   const horizon=requested?([7,14,30].includes(chosenDays)?chosenDays:7):0;
