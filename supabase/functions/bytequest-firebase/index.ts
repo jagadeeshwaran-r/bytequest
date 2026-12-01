@@ -14,7 +14,7 @@ const db=createDatabase(Deno.env.get("SUPABASE_URL")||"",Deno.env.get("SUPABASE_
 // the project owner deliberately accepts that data-disclosure trade-off.
 const externalHiddenJudgeOptIn = Deno.env.get('BYTEQUEST_ALLOW_EXTERNAL_HIDDEN_JUDGE') === 'true';
 Deno.serve(createHandler({
-  projectId,db,allowExternalHiddenJudge:externalHiddenJudgeOptIn,benchmarkJudge:makeBenchmarkJudge(),deleteFirebaseAccount:makeAccountDeletion({apiKey:firebaseConfig.apiKey}),onlineJudge:makeOnlineJudge(),privateJudge:makePrivateJudge({url:Deno.env.get("BYTEQUEST_JUDGE0_URL"),apiKey:Deno.env.get("BYTEQUEST_JUDGE0_KEY")||"",languageId:Number(Deno.env.get("BYTEQUEST_JAVA_LANGUAGE_ID"))}),
+  projectId,db,allowExternalHiddenJudge:externalHiddenJudgeOptIn,benchmarkJudge:makeBenchmarkJudge(),deleteFirebaseAccount:makeAccountDeletion({apiKey:Deno.env.get("BYTEQUEST_FIREBASE_SERVER_API_KEY") || firebaseConfig.apiKey}),onlineJudge:makeOnlineJudge(),privateJudge:makePrivateJudge({url:Deno.env.get("BYTEQUEST_JUDGE0_URL"),apiKey:Deno.env.get("BYTEQUEST_JUDGE0_KEY")||"",languageId:Number(Deno.env.get("BYTEQUEST_JAVA_LANGUAGE_ID"))}),
   allowedOrigins:["https://jagadeeshwaran-r.github.io","https://bytequest-java-lab-c409851b.mossylyric512.chatgpt.site"],
   verifyToken:token=>verifyFirebaseToken(token,{projectId})
 }));
