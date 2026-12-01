@@ -76,7 +76,10 @@ function stampWear(days){
  return chips+'</g>';
 }
 function awardArtwork(badge){
- // All earned tiers use the branded distressed vector artwork.
+ // Restore the original approved 7-day PNG; higher tiers retain their artwork.
+ if(badge.days===7){
+  return '<img class="streak-award-art streak-award-png" src="./assets/streak/7-day-rubber-stamp.png" width="384" height="384" alt="" loading="lazy" decoding="async">';
+ }
  const id='bq-stamp-'+badge.days;
  const digits=String(badge.days),size=digits.length===1?95:digits.length===2?82:62;
  const wear=stampWear(badge.days);

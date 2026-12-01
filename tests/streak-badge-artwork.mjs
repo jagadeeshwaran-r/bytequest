@@ -11,12 +11,11 @@ assert.ok(png.includes(Buffer.from('tRNS')),'Stamp must have an actual transpare
 assert.ok(png.length<100000,'Badge image must be optimized for fast profile loads');
 const markup=earnedStreakBadgesMarkup(span('2026-01-01',7),'2026-11-22');
 assert.ok(markup.includes('data-days="7"'));
-assert.ok(markup.includes('<svg viewBox="0 0 200 200" class="streak-award-art streak-award-stamp"'));
-assert.ok(markup.includes('>PROSOLVER</textPath>'),'Seven-day stamp uses current branding');
-assert.ok(!markup.includes('7-day-rubber-stamp.png'),'Archive original PNG without displaying obsolete branding');
+assert.ok(markup.includes('<img class="streak-award-art streak-award-png" src="./assets/streak/7-day-rubber-stamp.png"'),'Restore the exact approved seven-day PNG');
+assert.ok(!markup.includes('<svg'),'Do not redraw the original seven-day stamp');
 assert.ok(!markup.includes('>STREAKER</span>'),'Remove the external 7-day caption');
 assert.ok(markup.includes('aria-label="7-day streaker streak badge'),'Keep accessible milestone description');
-assert.ok(markup.includes('class="stamp-ink-rings"')&&markup.includes('bq-stamp-7-ink'),'Keep distressed vector ink and correct milestone');
+assert.ok(markup.includes('width="384" height="384"'),'Preserve original image aspect ratio');
 assert.equal(earnedStreakBadgesMarkup([],'2026-11-22'),'','Unearned badges must stay hidden');
 assert.deepEqual(earnedStreakBadges(span('2026-01-01',7),'2026-11-22').map(x=>x.days),[7]);
 for(const tier of STREAK_BADGE_TIERS.filter(x=>x.days!==7)){
@@ -39,4 +38,4 @@ assert.ok(page.includes('badge-7-compact=8'),'Reload changed CSS and main module
 assert.ok(profile.includes('streak-awards.js?v=lifetime-1&badge-7-compact=8'),'Reload badge renderer');
 assert.ok(community.includes('profile-view.js?v=lifetime-awards-1&github=1&streak-correction=1&badge-7-compact=8'));
 assert.equal(page.split('online-alerts=1&amp;badge-7-compact=8').length,3,'Keep preload and guarded module URLs aligned');
-console.log('PASS: archived original PNG, rebranded distressed seven-day vector stamp, all earned tiers and theme variants');
+console.log('PASS: original seven-day PNG restored, higher earned tiers and theme variants preserved');
