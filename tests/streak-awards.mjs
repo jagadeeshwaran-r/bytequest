@@ -35,8 +35,8 @@ assert.ok(rendered.includes('aria-label="7-day streaker streak badge'),'7-day mi
 assert.ok(!rendered.includes('>STREAKER</span>'),'No caption beneath the seven-day stamp');
 assert.ok(!rendered.includes('CONSISTENT'),'Locked tiers remain hidden');
 assert.ok(!rendered.includes('is-locked'));
-assert.ok(rendered.includes('bq-stamp-7-ink')&&rendered.includes('>PROSOLVER</textPath>'),'Seven-day artwork uses distressed ProSolver SVG');
-assert.ok(!rendered.includes('7-day-rubber-stamp.png'),'Do not render obsolete branding');
+assert.ok(rendered.includes('7-day-rubber-stamp.png'),'Seven-day badge uses the original approved PNG');
+assert.ok(!rendered.includes('bq-stamp-7-ink'),'Seven-day badge is not redrawn as a vector');
 assert.ok(earnedStreakBadgesMarkup(span('2026-01-01',30),'2026-11-18').includes('bq-stamp-30-ink'), 'Higher milestones retain dynamic SVGs');
 const x3=earnedStreakBadgesMarkup(triple,'2026-11-18');
 assert.ok(x3.includes('×3'));
