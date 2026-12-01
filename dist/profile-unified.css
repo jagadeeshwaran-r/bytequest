@@ -123,3 +123,11 @@ html[data-theme] .community-page #profileContent .profile-summary-grid .streak-a
  .community-page #profileContent .profile-bottom-grid #profileAnalytics .chart-heading{gap:8px!important}
  .community-page #profileContent #profileAnalytics #graphRange{min-width:0;max-width:132px}
 }
+
+/* Minimal calendar: keep navigation and the meaningful activity legend. */
+.community-page #profileContent .profile-calendar-section .calendar-heading h3{margin:0!important}
+.community-page #profileContent .profile-calendar-section .calendar-heading{align-items:center;gap:12px;margin-bottom:12px!important}
+.community-page #profileContent .profile-calendar-section #profileCalendarRange[hidden]{display:none!important}
+.community-page #profileContent .profile-calendar-section .activity-legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px!important}
+.community-page #profileContent .profile-calendar-section .calendar-key{gap:5px}
+.community-page #profileContent .profile-calendar-section .calendar-key-active{margin-left:8px}
