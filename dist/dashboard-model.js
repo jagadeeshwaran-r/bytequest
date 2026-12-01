@@ -1,5 +1,24 @@
+
+const DAY_MS=86400000;
+function validRangeDay(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const at=Date.parse(value+'T00:00:00Z');
+ return Number.isFinite(at)&&new Date(at).toISOString().slice(0,10)===value;
+}
+export function rollingSolveRange(days=30,now=Date.now()){
+ if(![30,90,365].includes(days))throw Error('Choose a supported activity range.');
+ const today=new Date(now).toISOString().slice(0,10),end=Date.parse(today+'T00:00:00Z');
+ return {start:new Date(end-(days-1)*DAY_MS).toISOString().slice(0,10),end:today};
+}
+export function rangeKeys(start,end,now=Date.now()){
+ const today=new Date(now).toISOString().slice(0,10);
+ if(!validRangeDay(start)||!validRangeDay(end)||start>end||end>today)throw Error('Choose a valid date range ending no later than today (UTC).');
+ const first=Date.parse(start+'T00:00:00Z'),last=Date.parse(end+'T00:00:00Z'),days=(last-first)/DAY_MS+1;
+ if(days>366)throw Error('Choose a date range of up to 366 days.');
+ return Array.from({length:days},(_,i)=>new Date(first+i*DAY_MS).toISOString().slice(0,10));
+}
 export function solveEvents(progress,catalog,now=Date.now()){const map=new Map(catalog.map(p=>[p.id,p]));return Object.entries(progress.solved||{}).filter(([id,at])=>map.has(id)&&Number.isFinite(at)&&at>0&&at<=now).map(([id,at])=>({day:new Date(at).toISOString().slice(0,10),topic:map.get(id).topic}));}
-export function bucketSolves(events,{mode='daily',month=new Date().toISOString().slice(0,7),year=new Date().getUTCFullYear(),topic='',now=Date.now()}={}){year=Number(year);if(!Number.isInteger(year)||year<2000||year>2200||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new Error('Choose a valid date.');const keys=mode==='daily'?Array.from({length:new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate()},(_,i)=>month+'-'+String(i+1).padStart(2,'0')):mode==='monthly'?Array.from({length:12},(_,i)=>year+'-'+String(i+1).padStart(2,'0')):Array.from({length:5},(_,i)=>String(year-4+i));const counts=new Map(keys.map(k=>[k,0])),topics=new Map();for(const e of events){if(!/^\d{4}-\d{2}-\d{2}$/.test(e.day)||!Number.isFinite(Date.parse(e.day+'T00:00:00Z'))||new Date(e.day+'T00:00:00Z').toISOString().slice(0,10)!==e.day||e.day>new Date(now).toISOString().slice(0,10)||topic&&e.topic!==topic)continue;const key=e.day.slice(0,mode==='daily'?10:mode==='monthly'?7:4);if(!counts.has(key))continue;counts.set(key,counts.get(key)+1);topics.set(e.topic,(topics.get(e.topic)||0)+1);}return{keys,values:keys.map(k=>counts.get(k)),topics:[...topics].sort((a,b)=>b[1]-a[1]),total:[...counts.values()].reduce((a,b)=>a+b,0)};}
+export function bucketSolves(events,{mode='daily',month=new Date().toISOString().slice(0,7),year=new Date().getUTCFullYear(),topic='',now=Date.now(),start=null,end=null}={}){year=Number(year);if(!Number.isInteger(year)||year<2000||year>2200||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new Error('Choose a valid date.');const keys=start!==null||end!==null?rangeKeys(start,end,now):mode==='daily'?Array.from({length:new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate()},(_,i)=>month+'-'+String(i+1).padStart(2,'0')):mode==='monthly'?Array.from({length:12},(_,i)=>year+'-'+String(i+1).padStart(2,'0')):Array.from({length:5},(_,i)=>String(year-4+i));const counts=new Map(keys.map(k=>[k,0])),topics=new Map();for(const e of events){if(!e||!/^\d{4}-\d{2}-\d{2}$/.test(e.day)||!Number.isFinite(Date.parse(e.day+'T00:00:00Z'))||new Date(e.day+'T00:00:00Z').toISOString().slice(0,10)!==e.day||e.day>new Date(now).toISOString().slice(0,10)||topic&&e.topic!==topic)continue;const key=e.day.slice(0,mode==='daily'?10:mode==='monthly'?7:4);if(!counts.has(key))continue;counts.set(key,counts.get(key)+1);topics.set(e.topic,(topics.get(e.topic)||0)+1);}return{keys,values:keys.map(k=>counts.get(k)),topics:[...topics].sort((a,b)=>b[1]-a[1]),total:[...counts.values()].reduce((a,b)=>a+b,0)};}
 
 // Monotone cubic interpolation keeps a smooth line inside each pair of data values.
 export function smoothPath(points){
