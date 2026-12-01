@@ -115,3 +115,5 @@ assert.ok(dashboard.includes("calendar?$('graphMode').value:'daily'"));
 assert.ok(dashboard.includes('this.displayMode=opts.mode'));
 assert.ok(html.includes('profile-unified.css?v=1&amp;polish=1'));
 console.log('PASS: rolling profile ranges, UTC month boundaries, custom range limits and compact filter controls.');
+
+assert.equal(bucketSolves(novemberHistory,{...rolling,mode:'monthly',month:'',year:0,now:dec1}).total,2,'Rolling ranges ignore inactive calendar settings');
