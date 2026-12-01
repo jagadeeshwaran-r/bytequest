@@ -1,5 +1,5 @@
 import {createRhythmMotion} from './rhythm-motion.js?v=2';
-import {bucketSolves,solveEvents,chartValues,chartDomain,straightPath,visiblePeriodCount,topicProgress,forecastSolvePace,smoothPath} from './dashboard-model.js?v=backtested-1';
+import {latestActiveMonth,bucketSolves,solveEvents,chartValues,chartDomain,straightPath,visiblePeriodCount,topicProgress,forecastSolvePace,smoothPath} from './dashboard-model.js?v=backtested-1&month-boundary=1';
 import {escapeHtml as h} from './community-model.js';
 import {topicCoverageSummary,topicExplorerPage} from './topic-explorer.js?v=topics-1';
 const photo=p=>p?.avatar_url&&/^https:\/\//.test(p.avatar_url)?p.avatar_url:'';
@@ -8,7 +8,9 @@ const avatar=p=>'<span class="chart-avatar">'+(photo(p)?'<img src="'+h(photo(p))
 export class Dashboard{
  constructor({cloud,getState,getCatalog,getEvents=null,summary=null,name='You',profile=null,viewerProfile=null,topicInsights=[],allowCompare=true,animateRhythm=false}){
   Object.assign(this,{cloud,getState,getCatalog,getEvents,summary,name,profile,viewerProfile,topicInsights,allowCompare,topicsExpanded:false,topicQuery:"",topicStatus:"all",topicPage:0,epoch:0,accountGeneration:0,loadedFor:null,friends:[],selected:new Set(),cache:new Map()});this.$=id=>document.getElementById(id);
-  this.$('graphMonth').value=new Date().toISOString().slice(0,7);this.$('graphYear').value=new Date().getUTCFullYear();
+  const now=Date.now();
+  const month=getEvents?latestActiveMonth(getEvents()||[],now):new Date(now).toISOString().slice(0,7);
+  this.$('graphMonth').value=month;this.$('graphYear').value=Number(month.slice(0,4));
   // Profile has graphMeasure; the legacy problem-library dashboard doesn't.
   // Optional controls must not prevent the entire problem page from booting.
   for(const id of ['graphMode','graphMeasure','graphForecast','graphForecastHorizon','graphMonth','graphYear','graphTopic']){
@@ -179,7 +181,7 @@ async render(){
    const historical=s.values.slice(0,visible).map((v,i)=>[x(i),y(v)]);
    if(historical.length)svg+='<path class="graph-curve graph-precise-line" fill="none" stroke="'+s.color+'" stroke-width="2.3" stroke-linejoin="round" d="'+straightPath(historical)+'"/>';
    s.values.slice(0,visible).forEach((v,i)=>{
-    if(v>0)svg+='<circle class="graph-actual-point" cx="'+x(i)+'" cy="'+y(v)+'" r="3.3" fill="'+s.color+'"><title>'+h(s.name+' · '+keys[i]+': '+v+' actual solves')+'</title></circle>';
+    if(v>0||historical.length===1)svg+='<circle class="graph-actual-point" cx="'+x(i)+'" cy="'+y(v)+'" r="3.3" fill="'+s.color+'"><title>'+h(s.name+' · '+keys[i]+': '+v+' actual solves')+'</title></circle>';
    });
    // Prediction is a distinct dotted path, beginning at the last actual
    // point; only this illustrative line uses curved interpolation.
@@ -194,6 +196,7 @@ async render(){
   if(this.rhythmMotion)svg+='</g>';
   keys.forEach((key,i)=>{if(i===0||i===keys.length-1||i%Math.ceil(keys.length/7)===0)svg+='<text x="'+x(i)+'" y="221" text-anchor="middle">'+h(key.length===10?key.slice(5):key.length===7?key.slice(-2):key)+'</text>';});
   if(!visible)svg+='<text x="460" y="105" text-anchor="middle" class="graph-no-data">This period is in the future</text>';
+  else if(!projectionDays&&lines.every(s=>s.data.total===0))svg+='<text x="460" y="105" text-anchor="middle" class="graph-no-data">No accepted solves in this period</text>';
   svg+='<line id="chartCrosshair" class="chart-crosshair" x1="38" x2="38" y1="16" y2="200" visibility="hidden"/>';
   if(!this.rhythmMotion||this.lastChartSvg!==svg){chart.innerHTML=svg;this.lastChartSvg=svg;this.rhythmMotion?.updated();}
   else chart.querySelector('#chartCrosshair')?.setAttribute('visibility','hidden');
