@@ -18,7 +18,7 @@ import {renderSolveLists,selectedSolveList} from './solve-lists.js?v=2&roadmap=1
 import {problemStatusMarkup} from './problem-status.js?v=auth-ready-1&compact=1';
 import {canRevealEditorialSolution,editorialSolutionGateMarkup} from './editorial-access.js?v=editorial-1&public-unlock=2&quiet=2&cross-browser=1';
 import {mountWorkspace} from './workspace.js';
-import {mountShell} from "./shell.js?v=quiet-2&online-alerts=1&theme-switch=1";
+import {mountShell} from "./shell.js?v=quiet-2&online-alerts=1&theme-switch=1&account-menu=1";
 import {Dashboard} from "./dashboard.js?v=topic-directory-1";
 import {languages,starterFor,NativeJudge} from "./languages.js?v=structural-2";
 import {problems as bundledProblems} from "./problems.js?v=private-reference-1";
@@ -720,7 +720,7 @@ function refreshAccountUi(){
   shell.setAccount(cloud.user,publicProfile);
   shell.setAdmin(cloud.admin);
   const user=cloud.user,meta=user?.user_metadata||{},name=String(meta.full_name||meta.name||"Java explorer");
-  $("accountLabel").textContent=user?String(name).split(" ")[0]:"Sign in with Google";
+  $("accountLabel").textContent=user?"Account settings":"Sign in with Google";
   $("profileName").textContent=user?name:"Java explorer";$("profileAvatar").textContent=user?name.charAt(0).toUpperCase():"J";
   $("studioNav").hidden=!cloud.canCreate;
   $("accountTitle").textContent=user?"Your learning, connected.":"A little more connected.";
@@ -1132,10 +1132,10 @@ $("signOutBtn").onclick=async()=>{
      $("authMessage").textContent="Cloud sync did not finish. Local work will remain on this device if you sign out.";
      if(!window.confirm(message))return;
    }
-   await cloud.signOut();$("accountDialog").close();await changeAccount(null);
+   await cloud.signOut();if($("accountDialog").open)$("accountDialog").close();await changeAccount(null);
    notify(synced?"Signed out. Your latest progress was confirmed in the cloud.":
      "Signed out. Unsynced work remains on this device; sign back in here to retry syncing.");
- }catch(error){$("authMessage").textContent=error.message;}
+ }catch(error){if(!$("accountDialog").open)openAccount();$("authMessage").textContent=error.message;}
  finally{button.disabled=false;}
 };
 $("importGuestBtn").onclick=()=>{if(!cloud.user)return;state=reconcilePracticeProgress(mergeProgress(state,readLocal(guestStorageKey)));persist();renderPractice();updateStats();notify("Guest progress added to this account. Cloud sync queued.");};
