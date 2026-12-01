@@ -43,3 +43,18 @@ if(document.body){
  addEventListener('hashchange',queueRefresh);addEventListener('pageshow',queueRefresh);
  reduced.addEventListener('change',configure);updateScroll();
 }
+
+// Measure the actual shared navigation height rather than guessing a fixed
+// offset. ResizeObserver runs only on size changes, not during scrolling.
+const catalog=document.getElementById('mapView');
+if(header&&catalog){
+ const measureCatalogHeader=()=>{
+  const top=Number.parseFloat(getComputedStyle(header).top)||0;
+  const height=header.getBoundingClientRect().height;
+  catalog.style.setProperty('--catalog-header-offset',Math.ceil(Math.max(0,top)+height+8)+'px');
+ };
+ measureCatalogHeader();
+ if('ResizeObserver' in window)new ResizeObserver(measureCatalogHeader).observe(header);
+ window.addEventListener('resize',measureCatalogHeader,{passive:true});
+ window.addEventListener('pageshow',measureCatalogHeader);
+}
