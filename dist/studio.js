@@ -34,7 +34,8 @@ export class Studio{
     this.builder=mountStudioBuilder({getNormalize:()=>this.normalize,setNormalize:value=>{this.normalize=value;},isCorrection:()=>!!this.row?.published});
     this.judge=new JavaJudge(message=>{$("studioStatus").textContent=message;if(message.startsWith("Compiling")){clearTimeout(this.watchdog);this.watchdog=setTimeout(()=>this.stop("Validation reached the 30-second limit."),30000);}});
     $("problemForm").addEventListener("input",()=>{this.validated=null;$("studioDirty").textContent="Unsaved changes";this.saveLocalDraft();});
-    $("newProblemBtn").onclick=()=>{if(this.running)this.stop();this.row=null;this.fill(freshProblem());$("studioSelect").value="";$("pId").readOnly=false;this.saveLocalDraft();};
+    // The standalone Studio creates problems through the selector; retain legacy support.
+    const newButton=$("newProblemBtn");if(newButton)newButton.onclick=()=>{if(this.running)this.stop();this.row=null;this.fill(freshProblem());$("studioSelect").value="";$("pId").readOnly=false;this.saveLocalDraft();};
     $("studioSelect").onchange=e=>{if(this.running)this.stop();const row=this.rows.find(r=>r.id===e.target.value);this.row=row||null;this.fill(row?.content||freshProblem(),row);this.saveLocalDraft();};
     $("validateProblemBtn").onclick=()=>this.validateJava();$("stopStudioBtn").onclick=()=>this.stop("Validation stopped. Your form is kept.");
     $("problemForm").onsubmit=e=>{e.preventDefault();this.save();};
@@ -47,7 +48,7 @@ export class Studio{
     const access=studioAccessState(this.cloud),user=this.cloud.user,allowed=access.allowed;
     $("studioGate").hidden=allowed;
     $("studioWorkspace").hidden=!allowed;
-    $("newProblemBtn").hidden=!allowed;
+    const newButton=$("newProblemBtn");if(newButton)newButton.hidden=!allowed;
     $("studioGate").dataset.accessState=access.kind;
     if(!allowed){
       $("studioGateTitle").textContent=access.title;
