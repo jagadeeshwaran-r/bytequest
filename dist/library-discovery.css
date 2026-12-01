@@ -84,3 +84,29 @@ body:has(#mapView:not([hidden]))::before{opacity:.38}
 #mapView .problem-table .company-overflow-count{height:22px;min-width:23px}
 @media(max-width:900px){#mapView .problem-table{min-width:610px!important}#mapView .filters select:not([hidden]){max-width:none}#mapView .problem-table th.library-number-col{width:43px}#mapView .problem-table th.library-status-col,#mapView .problem-table td.library-status-col{width:34px}#mapView .problem-table th.library-company-col{width:125px}#mapView .problem-table th.library-level-col{width:75px}}
 @media(max-width:620px){#mapView .library-heading{align-items:center!important;flex-wrap:wrap;gap:9px!important}#mapView .library-progress{width:auto;gap:8px}#mapView .library-progress strong{font-size:15px}#mapView .library-progress progress{width:65px}#mapView .library-heading-actions{margin-left:auto;flex-wrap:wrap}#mapView .library-secondary,#mapView .library-pick{padding-inline:8px}}
+
+/* Quiet catalog polish: progress readability and page-level sticky headings. */
+#mapView .library-progress{display:grid;grid-template-columns:auto minmax(0,140px);column-gap:12px;row-gap:4px;align-items:center}
+#mapView .library-progress>div{display:contents}
+#mapView .library-progress strong{grid-column:1;grid-row:1}
+#mapView .library-progress #libraryProgressNote{grid-column:1/-1;grid-row:2;font-size:11px;color:var(--muted)}
+#mapView .library-progress progress{grid-column:2;grid-row:1;width:140px;max-width:100%;height:6px;border-radius:999px;background:var(--border)}
+#mapView .library-progress progress::-webkit-progress-bar{background:var(--border);border-radius:999px}
+#mapView .library-progress progress::-webkit-progress-value{background:var(--primary-fill);border-radius:999px}
+#mapView .library-progress progress::-moz-progress-bar{background:var(--primary-fill);border-radius:999px}
+:root[data-theme=dark] #mapView .problem-table .company-logo{background:#dedede;border-color:#c5c5c5}
+:root[data-theme=dark] #mapView .problem-table .company-logo .company-unknown{color:#242424}
+@media(min-width:901px){
+ /* A scrolling ancestor would prevent these cells sticking to the viewport. */
+ #mapView #questGrid{overflow:visible!important}
+ #mapView .problem-table thead th{position:sticky;top:var(--catalog-header-offset,90px);z-index:30;background:var(--surface-2)!important;box-shadow:0 1px 0 var(--border)}
+ #mapView .problem-table :is(button,.company-logo){scroll-margin-top:calc(var(--catalog-header-offset,90px) + 52px)}
+}
+@media(max-width:900px){
+ /* Preserve horizontal scrolling and avoid a second sticky scroll container. */
+ #mapView #questGrid{overflow-x:auto!important}
+}
+@media(max-width:620px){
+ #mapView .library-progress{grid-template-columns:auto 76px;column-gap:8px}
+ #mapView .library-progress progress{width:76px}
+}
