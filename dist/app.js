@@ -186,7 +186,7 @@ function renderPractice() {
   for(const option of $("languageSelect").options)option.disabled=javaOnlyProblem(current)&&option.value!=="java";
   warmJavaSoon();
   pauseTrace();
-  $("submitBtn").title=language==="java"?"Submit published Java tests on the server and unlock the Java answer when accepted. Private hidden cases require a separate judge.":"Submit to the online judge for a verified result.";$("languageSelect").value=language;$("languageSelect").disabled=busy;$("codeFilename").textContent=languages[language].file;$("editorProblemNumber").textContent="#"+String(problems.indexOf(current)+1).padStart(2,"0");$("runStatus").textContent=languages[language].name+(language==="java"?" · browser compiler":" · online via Wandbox");
+  $("submitBtn").title=language==="java"?"Submit published Java tests on the server for a verified result. Private hidden cases require a separate judge.":"Submit to the online judge for a verified result.";$("languageSelect").value=language;$("languageSelect").disabled=busy;$("codeFilename").textContent=languages[language].file;$("editorProblemNumber").textContent="#"+String(problems.indexOf(current)+1).padStart(2,"0");$("runStatus").textContent=languages[language].name+(language==="java"?" · browser compiler":" · online via Wandbox");
   $("practiceView").classList.toggle("empty-catalog",!current);$("catalogEmpty").hidden=!!current;
   if(!current)return;
   $("questTitle").textContent=current.title; $("questTopic").textContent=current.topic;
@@ -447,11 +447,7 @@ async function submitOnline(resume=null){
    serverAcceptedRevisions.add(user+':'+p.id+':'+p.revision);
    completeQuest(p,result.verificationScope==='public'&&Number(p.hiddenCount)>0?'public':false);
    if(tab==='submissions')submissions.refresh();
-   const answer=document.createElement('button');answer.type='button';answer.className='verdict-link';
-   answer.textContent='Java answer';
-   answer.onclick=()=>{if(current?.id!==p.id||cloud.user?.id!==user)return;
-     tab='learn';renderLearning();$('referenceBtn')?.click();};
-   (header||output).append(answer);}
+  }
   }
  }catch(e){
   if(epoch===runEpoch&&account===accountEpoch&&cloud.user?.id===user){
