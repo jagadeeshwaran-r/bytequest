@@ -74,7 +74,7 @@ export class Studio{
       this.builder?.refresh(true);this.companyPicker?.refresh();this.message("Create your problem, validate its reference solution, then publish.");
     }catch(error){this.message("Could not load the studio: "+error.message);this.loadedFor=null;}
   }
-  accountChanged(){this.bulk.accountChanged();this.stop();this.loadedFor=null;this.rows=[];this.row=null;this.validated=null;this.fill(freshProblem());$("studioSelect").replaceChildren();$("studioWorkspace").hidden=true;$("studioGate").hidden=false;}
+  accountChanged(){this.bulk.accountChanged();this.stop();this.loadedFor=null;this.rows=[];this.row=null;this.validated=null;this.fill(this.builder?freshProblem():sample);$("studioSelect").replaceChildren();$("studioWorkspace").hidden=true;$("studioGate").hidden=false;}
   fillSelect(){
     $("studioSelect").replaceChildren(new Option("New problem",""));
     for(const row of this.rows)$("studioSelect").add(new Option(row.content.title+(row.published?" · published":" · draft"),row.id));
