@@ -70,3 +70,12 @@ assert.ok(unified.includes('.chart-filters{display:contents!important}'));
 assert.ok(unified.includes('padding-inline:16px!important'),'Retain mobile gutters');
 assert.ok(page.includes('profile-unified.css?v=1&amp;polish=1&amp;spacing=1'));
 console.log('PASS: consistent profile gutters and stable chart heading alignment.');
+
+assert.ok(!html.includes('Accepted solve days · UTC'),'Remove redundant calendar subtitle');
+assert.ok(!html.includes('Streaks count consecutive UTC days with accepted solves.'),'Remove redundant footer');
+assert.ok(html.includes('id="profileCalendarRange" hidden'),'Retain internal date-range refresh target without visual clutter');
+assert.ok(html.includes('id="profileCalendarActivity" title="Accepted solve days (UTC)"'),'Preserve activity count and UTC explanation');
+assert.ok(html.includes('aria-label="Choose solving calendar year"'),'Year picker retains accessible name');
+assert.ok(html.includes('calendar-key-idle')&&html.includes('calendar-key-active'),'Keep activity legend');
+assert.ok(page.includes('spacing=1&amp;calendar-minimal=1'));
+console.log('PASS: minimal calendar captions and preserved year navigation.');
