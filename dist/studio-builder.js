@@ -42,6 +42,7 @@ export function mountStudioBuilder({getNormalize,setNormalize,isCorrection}){
  const raw=el('details','builder-advanced builder-raw');raw.append(el('summary','','Advanced data editor (JSON)'));
  move(raw,'pParams','pTests','pHiddenTests','pExampleExplanations');panels[2].append(raw);
  const rawApply=button('Apply advanced data',()=>{render();dirty();});raw.append(rawApply);
+ raw.addEventListener('input',e=>{if(e.isTrusted){rawPending=true;errors.textContent='Apply advanced data before continuing.';}});
  const errors=el('p','builder-error');errors.setAttribute('role','alert');
  const validation=$('studioValidation'),status=$('studioStatus');
  const footer=el('div','builder-step-actions'),back=button('← Back',()=>show(active-1)),next=button('Next →',()=>show(active+1));
@@ -54,7 +55,7 @@ export function mountStudioBuilder({getNormalize,setNormalize,isCorrection}){
  if(bulk)tools.append(bulk);if(banner)tools.append(banner);
  for(const id of ['importProblemBtn','importProblemFile','exportProblemBtn'])tools.append($(id));
  toolbar.after(tools);
- let active=0,paramRows=[],caseRows=[],explanationRows=[],lastSlug='',lastGenerated='',rawError='';
+ let active=0,paramRows=[],caseRows=[],explanationRows=[],lastSlug='',lastGenerated='',rawError='',rawPending=false;
  function show(i){active=Math.max(0,Math.min(steps.length-1,i));panels.forEach((p,j)=>p.hidden=j!==active);[...nav.children].forEach((b,j)=>{if(j===active)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});back.disabled=active===0;next.hidden=active===steps.length-1;review();}
  function dirty(){$('pTests').dispatchEvent(new Event('input',{bubbles:true}));}
  function generate(){lastGenerated=starterFor($('pMethod').value,$('pReturns').value,paramRows.map(r=>({name:r.name.value,type:r.type.value})));$('pStarter').value=lastGenerated;}
@@ -77,6 +78,7 @@ export function mountStudioBuilder({getNormalize,setNormalize,isCorrection}){
    return v.cycle?{values:v.control.value,pos:v.cycle.value}:v.control.value;}
  }
  function sync(){
+  if(rawPending){const msg='Apply advanced data before continuing.';errors.textContent=msg;return [msg];}
   if(rawError){errors.textContent=rawError;return [rawError];}
   const issues=[];put('pParams',params());
   const groups={public:[],hidden:[]};
@@ -102,6 +104,7 @@ export function mountStudioBuilder({getNormalize,setNormalize,isCorrection}){
   const add=button('+ Add parameter',()=>{sync();const list=params();if(list.length>=6)return;list.push({name:'arg'+(list.length+1),type:'int'});put('pParams',list);render();maybeGenerate();dirty();});add.disabled=values.length>=6;paramHost.append(add);
  }
  function renderCases(){
+  if(rawError||rawPending)return;
   caseRows=[];caseHost.replaceChildren();const current=params(),normalize=getNormalize();
   for(const [kind,id] of [['public','pTests'],['hidden','pHiddenTests']]){
    const cases=read(id);const heading=el('div','builder-group-heading');heading.append(el('h4','',kind==='public'?'Public cases':'Private hidden cases'),el('span','',String(cases.length)+' cases'));caseHost.append(heading);
@@ -125,7 +128,7 @@ export function mountStudioBuilder({getNormalize,setNormalize,isCorrection}){
   $('saveProblemBtn').textContent=$('pPublished').checked?'Publish problem':'Save draft';
  }
  function render(){
-  rawError='';
+  rawError='';rawPending=false;
   try{const p=read('pParams'),publicCases=read('pTests'),privateCases=read('pHiddenTests'),ex=read('pExampleExplanations');if(![p,publicCases,privateCases,ex].every(Array.isArray))throw Error('Expected arrays.');
    if(p.some(v=>!v||!parameterTypes.includes(v.type))||[...publicCases,...privateCases].some(v=>!v||!Array.isArray(v.args)))throw Error('Invalid parameters or cases.');
    renderParams(p);renderCases();
