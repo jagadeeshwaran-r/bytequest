@@ -68,3 +68,12 @@ assert.ok(css.includes('#bulkFile:focus-visible+.studio-file-trigger'));
 assert.ok(bulkImport.includes('if(running||!cloud.canCreate)return'),'Keep creator permission gate');
 assert.ok(bulkImport.includes('buildTests(problem,hiddenTests)'),'Keep private test validation');
 console.log('PASS: compact themed Advanced tools, keyboard file picker, role gate and existing bulk validator.');
+
+assert.ok(!html.includes('id="newProblemBtn"'),'No redundant new-problem button in standalone Studio');
+assert.ok(controller.includes('new Option("New problem","")'),'New problems remain available from selector');
+assert.ok(controller.includes('if(newButton)newButton.hidden=!allowed'),'Authorization must not crash without optional legacy button');
+assert.ok(controller.includes('if(newButton)newButton.onclick='),'Constructor tolerates absent legacy button');
+assert.ok(css.includes('#studioView{width:100%;max-width:960px;box-sizing:border-box;margin:0 auto'),'One centered Studio container');
+assert.ok(css.includes('margin:0 0 24px!important'),'Override shared heading alignment');
+assert.ok(css.includes('button[aria-current="step"]:hover'),'Active step remains distinct on hover');
+console.log('PASS: aligned Studio layout, no duplicate creation button, and active step styling.');
