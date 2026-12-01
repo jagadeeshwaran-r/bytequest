@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {bucketSolves,chartValues,chartDomain,straightPath,visiblePeriodCount,topicProgress} from '../dist/dashboard-model.js';
+import {latestActiveMonth,bucketSolves,chartValues,chartDomain,straightPath,visiblePeriodCount,topicProgress} from '../dist/dashboard-model.js';
 import {analyticsMarkup} from '../dist/profile-analytics.js';
 
 const now=Date.UTC(2026,10,17,0,0,0);
@@ -18,6 +18,16 @@ assert.equal(visiblePeriodCount(['2026-12-01','2026-12-02'],'daily',now),0);
 assert.equal(visiblePeriodCount(['2026-10','2026-11','2026-12'],'monthly',now),2);
 assert.equal(visiblePeriodCount(['2025','2026','2027'],'yearly',now),2);
 assert.equal(visiblePeriodCount(['2026-11-29'],'daily',now),0);
+
+const dec1=Date.UTC(2026,11,1,12);
+const novemberHistory=[{day:'2026-11-30',topic:'Arrays'},{day:'2026-11-28',topic:'Strings'}];
+assert.equal(latestActiveMonth(novemberHistory,dec1),'2026-11','Use latest active month on rollover');
+assert.equal(latestActiveMonth([...novemberHistory,{day:'2026-12-01'}],dec1),'2026-12','Current month takes priority when active');
+assert.equal(latestActiveMonth([...novemberHistory,{day:'2026-12-02'},{day:'2026-11-31'},{day:'invalid'},null],dec1),'2026-11','Ignore invalid and future dates');
+assert.equal(latestActiveMonth([],dec1),'2026-12','New profiles use current month');
+assert.equal(latestActiveMonth([{day:'2026-12-31'}],Date.UTC(2027,0,1)),'2026-12','Year rollover');
+assert.equal(bucketSolves(novemberHistory,{month:'2026-12',now:dec1}).total,0);
+assert.equal(bucketSolves(novemberHistory,{month:latestActiveMonth(novemberHistory,dec1),now:dec1}).total,2);
 
 const events=[
  {day:'2026-11-15',topic:'Hash maps'},
@@ -61,6 +71,9 @@ const dashboard=readFileSync('dist/dashboard.js','utf8');
 const profile=readFileSync('dist/community.js','utf8');
 const html=readFileSync('dist/community.html','utf8');
 const css=readFileSync('dist/analytics-accurate.css','utf8');
+assert.ok(dashboard.includes('if(v>0||historical.length===1)'),'A single elapsed day must render a visible point, including zero');
+assert.ok(dashboard.includes('No accepted solves in this period'),'Zero-activity periods must explain why the chart is empty');
+assert.ok(dashboard.includes('getEvents?latestActiveMonth'),'Only initialize the profile month from its verified history');
 assert.ok(dashboard.includes('straightPath(historical)'),'Render actual counts with exact straight segments');
 assert.ok(dashboard.includes('chartDomain('),'Y axis must use integer tick boundaries');
 assert.ok(dashboard.includes('visiblePeriodCount(baseKeys'),'Cut future dates from plotted series and tooltips');
