@@ -55,10 +55,24 @@ export function mountStudioBuilder({getNormalize,setNormalize,isCorrection}){
  fields.replaceChildren(nav,...panels,footer);
  const actions=form.querySelector('.studio-actions');actions.before(status,validation);
  const workspace=$('studioWorkspace'),toolbar=workspace.querySelector('.studio-toolbar'),tools=el('details','builder-advanced builder-tools');
- tools.append(el('summary','','Import, export and administration'));
+ tools.append(el('summary','','Advanced tools'));
  const bulk=$('bulkImport'),banner=workspace.querySelector('.studio-banner');
- if(bulk)tools.append(bulk);if(banner)tools.append(banner);
- for(const id of ['importProblemBtn','importProblemFile','exportProblemBtn'])tools.append($(id));
+ if(bulk)tools.append(bulk);
+ const secondary=el('div','studio-tools-links');
+ for(const id of ['importProblemBtn','importProblemFile','exportProblemBtn']){
+  const control=$(id);if(!control)continue;
+  if(control.tagName==='BUTTON')control.classList.add('studio-tool-link');
+  secondary.append(control);
+ }
+ const admin=banner?.querySelector('[data-admin-link]');
+ if(admin){admin.textContent='Manage creator access';admin.classList.add('studio-tool-link');secondary.append(admin);}
+ banner?.remove();
+ tools.append(secondary);
+ const file=$('bulkFile'),fileName=$('bulkFileName');
+ if(file&&fileName){
+  const updateFile=()=>{fileName.textContent=file.files?.[0]?.name||'No file selected';};
+  file.addEventListener('change',updateFile);updateFile();
+ }
  toolbar.after(tools);
  let active=0,paramRows=[],caseRows=[],explanationRows=[],lastSlug='',lastGenerated='',rawError='',rawPending=false;
  function show(i){active=Math.max(0,Math.min(steps.length-1,i));panels.forEach((p,j)=>p.hidden=j!==active);[...nav.children].forEach((b,j)=>{if(j===active)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});back.disabled=active===0;next.hidden=active===steps.length-1;review();}

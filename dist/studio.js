@@ -1,4 +1,4 @@
-import {mountStudioBuilder} from './studio-builder.js?v=1';
+import {mountStudioBuilder} from './studio-builder.js?v=1&tools=2';
 import {starterFor} from './studio-builder-model.js';
 import {mountCompanyPicker} from './companies.js?v=social-1';
 import {studioAccessState} from './studio-access.js?v=studio-auth-1';
