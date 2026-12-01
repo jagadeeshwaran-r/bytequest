@@ -31,3 +31,18 @@ assert.ok(html.includes('aria-label="Continue last problem"'));
 assert.ok(app.indexOf('class="library-status-col"')<app.indexOf('class="library-title-col"'));
 assert.ok(!app.includes('<small class="problem-points">'),'Scoring stays out of the compact table');
 console.log('PASS: ProSolver catalog discovery, pagination, owner-local bookmarks and safe random selection.');
+
+const polish=readFileSync('dist/library-discovery.css','utf8');
+const motion=readFileSync('dist/reference-motion.js','utf8');
+assert.ok(polish.includes('grid-template-columns:auto minmax(0,140px)'),'Align the longer progress track with the solved count');
+assert.ok(polish.includes('grid-column:2;grid-row:1;width:140px'));
+assert.ok(polish.includes(':root[data-theme=dark] #mapView .problem-table .company-logo{background:#dedede'),'Dim only the dark-mode company tile, not its image');
+assert.ok(polish.includes('@media(min-width:901px)'));
+assert.ok(polish.includes('position:sticky;top:var(--catalog-header-offset,90px);z-index:30'));
+assert.ok(polish.includes('#mapView #questGrid{overflow:visible!important}'));
+assert.ok(polish.includes('#mapView #questGrid{overflow-x:auto!important}'));
+assert.ok(motion.includes("new ResizeObserver(measureCatalogHeader).observe(header)"));
+assert.ok(motion.includes("getComputedStyle(header).top"));
+assert.ok(html.includes('compact-table=1&amp;polish=1'));
+assert.ok(html.includes('reference-motion.js?v=scroll-1&amp;catalog-sticky=1'));
+console.log('PASS: catalog progress alignment, scoped dark-mode logo tiles and responsive sticky headings.');
