@@ -55,9 +55,18 @@ assert.ok(compactCss.includes('--profile-section-inset:12px'));
 
 const unified=readFileSync('dist/profile-unified.css','utf8');
 assert.ok(page.indexOf('profile-unified.css?v=1')>page.indexOf('premium-ui-polish.css'));
-assert.ok(unified.includes('max-width:1100px'));
+assert.ok(unified.includes('max-width:1320px!important;width:100%;box-sizing:border-box;padding-inline:24px!important'),'Profile matches the main catalog width and desktop gutters');
+assert.ok(unified.includes('width:100%;max-width:none;margin:0 auto!important'),'Remove the extra nested width cap');
 assert.ok(unified.includes('grid-template-columns:minmax(0,2fr) minmax(0,3fr)'));
 assert.ok(unified.includes('@media(max-width:900px)'));
 assert.ok(renderer.includes('class="profile-summary-grid"'));
 assert.ok(renderer.includes('class="profile-bottom-grid"'));
 assert.ok(readFileSync('dist/community.js','utf8').includes("querySelector('.profile-bottom-grid').insertAdjacentHTML('beforeend',analyticsMarkup)"));
+
+assert.ok(unified.includes('grid-template-columns:minmax(0,1fr) auto;align-items:center!important'));
+assert.ok(unified.includes('#graphRange{grid-column:2;grid-row:1;justify-self:end}'));
+assert.ok(unified.includes('.rhythm-advanced{grid-column:1/-1;grid-row:2;justify-self:start;width:100%}'));
+assert.ok(unified.includes('.chart-filters{display:contents!important}'));
+assert.ok(unified.includes('padding-inline:16px!important'),'Retain mobile gutters');
+assert.ok(page.includes('profile-unified.css?v=1&amp;polish=1&amp;spacing=1'));
+console.log('PASS: consistent profile gutters and stable chart heading alignment.');
