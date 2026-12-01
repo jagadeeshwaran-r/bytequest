@@ -1,19 +1,30 @@
 /* Compact, isolated Studio layout; use the existing theme tokens. */
-body[data-page="studio"] #studioWorkspace{max-width:960px;margin:0 auto}
-body[data-page="studio"] #studioView .section-heading{max-width:960px;margin-inline:auto}
+/* One centered column controls the header, selector, tools, steps and footer.
+   Override the shared heading's important margin shorthand locally. */
+body[data-page="studio"] #studioView{width:100%;max-width:960px;box-sizing:border-box;margin:0 auto;padding-top:24px}
+body[data-page="studio"] #studioWorkspace{width:100%;max-width:none;margin:0;min-width:0}
+body[data-page="studio"] #studioView>.section-heading{display:block;width:100%;max-width:none;margin:0 0 24px!important;padding:0!important;box-sizing:border-box}
+body[data-page="studio"] #studioView>.section-heading .eyebrow{margin-bottom:8px}
+body[data-page="studio"] #studioView>.section-heading h2{margin-bottom:8px}
+body[data-page="studio"] #studioWorkspace .studio-toolbar{display:block;margin:0 0 12px}
+body[data-page="studio"] #studioWorkspace .studio-toolbar label{display:block;width:100%;color:var(--muted);font-size:12px;font-weight:500}
+body[data-page="studio"] #studioWorkspace .studio-toolbar select{display:block;width:100%;box-sizing:border-box;margin:6px 0 0;min-height:40px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text)}
+body[data-page="studio"] #studioView .studio-access-panel{max-width:none;margin:0 0 24px;box-sizing:border-box}
 body[data-page="studio"] #problemForm #studioFields{display:block;min-width:0;border:0;padding:0}
-body[data-page="studio"] .builder-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0}
+body[data-page="studio"] .builder-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}
 body[data-page="studio"] .builder-nav button{white-space:normal;min-height:42px;font-size:12px;padding:8px}
-body[data-page="studio"] .builder-nav button[aria-current="step"]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+body[data-page="studio"] .builder-nav button[aria-current="step"],body[data-page="studio"] .builder-nav button[aria-current="step"]:hover{background:var(--primary-fill,var(--accent))!important;color:var(--primary-ink,var(--surface))!important;border-color:var(--primary-fill,var(--accent))!important;font-weight:600}
 body[data-page="studio"] .builder-panel{display:grid;gap:16px;padding:24px;border-radius:12px;min-width:0}
 body[data-page="studio"] .builder-panel[hidden],body[data-page="studio"] .builder-panel [hidden],body[data-page="studio"] .builder-step-actions [hidden]{display:none!important}
 body[data-page="studio"] .builder-panel h3,body[data-page="studio"] .builder-panel h4{font-family:var(--font-sans,system-ui);font-weight:600;margin:0;color:var(--text)}
 body[data-page="studio"] .builder-panel h3{font-size:20px}
 body[data-page="studio"] .builder-panel h4{font-size:14px}
-body[data-page="studio"] .builder-panel label{display:grid;gap:6px;min-width:0;font-size:13px;color:var(--text)}
+body[data-page="studio"] .builder-panel label{display:grid;gap:6px;min-width:0;margin:0;font-size:13px;color:var(--text)}
 body[data-page="studio"] .builder-panel .checkbox-label{display:flex;align-items:center;gap:8px}
-body[data-page="studio"] .builder-panel :is(input:not([type=checkbox]),select,textarea){width:100%;min-width:0;box-sizing:border-box;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:13px}
+body[data-page="studio"] .builder-panel :is(input:not([type=checkbox]),select,textarea){width:100%;min-width:0;box-sizing:border-box;margin:0;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:13px}
 body[data-page="studio"] .builder-panel textarea{min-height:64px;resize:vertical}
+body[data-page="studio"] .builder-panel :is(input,textarea)::placeholder{color:var(--muted);opacity:.72}
+body[data-page="studio"] .builder-panel :is(input:not([type=checkbox]),select){min-height:40px}
 body[data-page="studio"] .builder-panel :is(#pStarter,#pReference){min-height:180px;font-family:var(--font-mono,monospace)}
 body[data-page="studio"] .builder-panel :is(#pDescription,#pIdea,#pConstraints){font-family:var(--font-sans,system-ui)}
 body[data-page="studio"] .builder-panel .form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
@@ -28,7 +39,7 @@ body[data-page="studio"] .builder-advanced{border:1px solid var(--border);border
 body[data-page="studio"] .builder-advanced summary{cursor:pointer;color:var(--text);font-size:13px;font-weight:500}
 body[data-page="studio"] .builder-advanced[open]>:not(summary){margin-top:12px}
 /* Advanced tools: one disclosure, one surface, no nested cards. */
-body[data-page="studio"] .builder-tools{margin:10px 0;padding:0;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+body[data-page="studio"] .builder-tools{margin:0 0 12px;padding:0;background:var(--surface);border:1px solid var(--border);border-radius:10px}
 body[data-page="studio"] .builder-tools>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;list-style:none;font:600 13px/1.4 var(--font-sans,system-ui);color:var(--text)}
 body[data-page="studio"] .builder-tools>summary::-webkit-details-marker{display:none}
 body[data-page="studio"] .builder-tools>summary::after{content:'';width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);margin-right:3px}
@@ -63,4 +74,9 @@ body[data-page="studio"] .builder-panel [aria-invalid=true]{outline:1px solid va
 body[data-page="studio"] .builder-step-actions{display:flex;justify-content:space-between;margin:12px 0}
 body[data-page="studio"] #problemForm .studio-actions{position:sticky;bottom:0;z-index:5;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 body[data-page="studio"] #problemForm .studio-status{margin:12px 0;color:var(--text)}
+body[data-page="studio"] #problemForm .studio-actions{width:100%;box-sizing:border-box;margin:0}
+body[data-page="studio"] #problemForm #studioDirty{color:var(--muted)}
+body[data-page="studio"] #problemForm .studio-actions [hidden]{display:none!important}
 @media(max-width:650px){body[data-page="studio"] .builder-nav{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-page="studio"] .builder-panel{padding:14px}body[data-page="studio"] .builder-param{grid-template-columns:1fr 1fr}body[data-page="studio"] .builder-param button{grid-column:1/-1}body[data-page="studio"] #problemForm .studio-actions{position:static}}
+
+@media(max-width:650px){body[data-page="studio"] #studioView{padding-top:12px}body[data-page="studio"] #studioView>.section-heading{margin-bottom:18px!important}}
