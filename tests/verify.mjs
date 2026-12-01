@@ -341,3 +341,5 @@ try {
 import './studio-builder.mjs';
 
 import './header-theme-switch.mjs';
+
+import './submission-retry-integrity.mjs';
