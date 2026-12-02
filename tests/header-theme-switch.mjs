@@ -48,7 +48,11 @@ for(const [page,entry] of [['index','app'],['community','community'],['leaderboa
  const menu=html.match(/<div id="profileMenu" hidden>[\s\S]*?<div id="menuAccountSlot"><\/div><\/div>/)[0];
  assert.ok(!menu.includes('data-theme-choice'),'No duplicate theme controls');
  assert.ok(!menu.includes('href="./leaderboard.html"'),'No duplicate leaderboard navigation');
- assert.ok(menu.includes('data-admin-link hidden'),'Admin links start hidden');
+ if(page==='community'){
+  assert.ok(!menu.includes('Manage creators'),'Preserve existing profile-only omission');
+ }else{
+  assert.ok(menu.includes('href="./community.html#roles" data-admin-link hidden>Manage creators'),'Creator management starts hidden until verified administrator access');
+ }
  assert.equal(html.match(/data-bq-app="([^"]+)"/)[1],html.match(/<link rel="modulepreload" href="([^"]+)"/)[1]);
  assert.ok(readFileSync('dist/'+entry+'.js','utf8').includes('shell.js?v=quiet-2&online-alerts=1&theme-switch=1'));
 }
