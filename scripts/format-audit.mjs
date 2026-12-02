@@ -72,7 +72,7 @@ const summary = {
   unformatted: write ? null : changed.length,
   note: "Java and SQL require language-specific review; excluded and other files are inventoried only.",
 };
-writeFileSync(out + "/summary.json", JSON.stringify(summary, null, 2) + "\n");
+writeFileSync(out + (write ? "/patch-summary.json" : "/summary.json"), JSON.stringify(summary, null, 2) + "\n");
 if (!write) writeFileSync(out + "/unformatted.txt", changed.join("\n") + "\n");
 else writeFileSync(out + "/format.patch", command("git", ["diff", "--binary", "--", ...inventory.formatter]));
 console.log(JSON.stringify(summary, null, 2));
