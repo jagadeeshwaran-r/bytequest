@@ -1,0 +1,21 @@
+# First-party dist source is intentionally NOT excluded.
+node_modules/
+build/
+coverage/
+vendor/
+**/vendor/
+**/third_party/
+**/third-party/
+**/*.min.js
+**/*.min.css
+**/*.bundle.js
+**/*.map
+package-lock.json
+**/package-lock.json
+**/deno.lock
+**/pnpm-lock.yaml
+**/yarn.lock
+**/assets/
+# Java and SQL use language-specific review; never parse them as JavaScript.
+**/*.java
+**/*.sql
