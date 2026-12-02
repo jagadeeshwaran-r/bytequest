@@ -5,7 +5,28 @@ export function createDatabase(url,serviceKey,{fetchImpl=fetch}={}){
   const client=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:fetchImpl}});
   const checked=({data,error})=>{if(error)throw new Error("Database request failed");return data;};
   const rpcError=error=>{if(!error)return;if(error.code==="P0001"&&error.message?.startsWith("Please slow"))throw new HttpError(429,error.message);if(error.code==="28000")throw new HttpError(403,"This account was removed. Sign out to finish.");if(error.code==="23505")throw new HttpError(409,"That username or problem ID is already taken.");if(error.code==="42501")throw new HttpError(403,"You do not have access to this action. Friend chat requires mutual follows; shared solutions require an accepted submission. Library changes require author or administrator access.");if(error.code==="P0002")throw new HttpError(404,"Profile not found.");if(error.code==="40001")throw new HttpError(409,"This problem changed. Reload it before saving.");if(error.code==="22023")throw new HttpError(400,error.message);throw new Error("Database request failed");};
-  async function enrich(result){const profiles=[result.profile,result.me,result.peer,result.author,...(result.events||[]).map(e=>e.actor),...(result.users||[]),...(result.creators||[])].filter(Boolean);const paths=[...new Set(profiles.map(p=>p.avatar_path).filter(Boolean))];let urls=[];if(paths.length){const signed=await client.storage.from("bytequest-avatars").createSignedUrls(paths,600);urls=signed.data||[];}for(const p of profiles){if(p.avatar_path){p.uploadedAvatar=true;p.avatar_url=urls.find(u=>u.path===p.avatar_path)?.signedUrl||"";}delete p.avatar_path;}return result;}
+  /** Sign each distinct avatar once and index the result for linear enrichment. */
+  async function enrich(result){
+    const profiles=[result.profile,result.me,result.peer,result.author,
+      ...(result.events||[]).map(e=>e.actor),...(result.users||[]),
+      ...(result.creators||[])].filter(Boolean);
+    const paths=[...new Set(profiles.map(p=>p.avatar_path).filter(Boolean))];
+    let urls=[];
+    if(paths.length){
+      const signed=await client.storage.from("bytequest-avatars").createSignedUrls(paths,600);
+      urls=signed.data||[];
+    }
+    const byPath=new Map();
+    for(const item of urls)if(!byPath.has(item.path))byPath.set(item.path,item.signedUrl||"");
+    for(const p of profiles){
+      if(p.avatar_path){
+        p.uploadedAvatar=true;
+        p.avatar_url=byPath.get(p.avatar_path)||"";
+      }
+      delete p.avatar_path;
+    }
+    return result;
+  }
   return {
     // The only maintenance row is private to the service-role client.
     async maintenance(){
