@@ -46,3 +46,18 @@ assert.ok(motion.includes("getComputedStyle(header).top"));
 assert.ok(html.includes('compact-table=1&amp;polish=1'));
 assert.ok(html.includes('reference-motion.js?v=scroll-1&amp;catalog-sticky=1'));
 console.log('PASS: catalog progress alignment, scoped dark-mode logo tiles and responsive sticky headings.');
+
+assert.ok(html.includes('class="library-toolbar"'));
+for(const key of ['all','topics','companies','difficulty','lists'])assert.ok(html.includes('data-library-tab="'+key+'"'));
+for(const id of ['topicFilter','libraryCompany','difficultyFilter','statusFilter','librarySort','patternFilter','techniqueFilter','searchInput'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,'Preserve a single '+id);
+assert.ok(html.includes('id="libraryFilterPanel" class="library-filter-panel" hidden'));
+assert.ok(html.includes('href="./index.html#solve-lists" data-library-field="lists"'));
+assert.ok(app.includes('for(const id of [...Object.values(libraryFilterIds),"patternFilter","techniqueFilter"])$(id).value="";'));
+assert.ok(app.includes('refreshLibraryCompanies();syncLibraryTabs();'));
+assert.ok(app.includes('button.setAttribute("aria-expanded",String(openLibraryFilter===key))'));
+assert.ok(app.includes('showLibraryFilter(openLibraryFilter===key?null:key)'));
+assert.ok(app.includes('libraryTabs.find(button=>button.dataset.libraryTab===key)?.focus()'));
+assert.ok(polish.includes('.library-filter-tab[aria-pressed="true"]'));
+assert.ok(polish.includes('overflow-x:auto;scrollbar-width:thin'));
+assert.ok(html.includes('polish=1&amp;tabs=1'));
+console.log('PASS: tabbed catalog toolbar, existing filter controls, keyboard dismissal and mobile tab scrolling.');

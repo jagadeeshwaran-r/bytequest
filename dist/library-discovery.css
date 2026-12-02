@@ -110,3 +110,44 @@ body:has(#mapView:not([hidden]))::before{opacity:.38}
  #mapView .library-progress{grid-template-columns:auto 76px;column-gap:8px}
  #mapView .library-progress progress{width:76px}
 }
+
+/* Option B: compact two-row, theme-aware catalog toolbar. */
+#mapView .library-toolbar{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:14px 16px;margin-bottom:12px;min-width:0}
+#mapView .library-toolbar .library-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 0 12px!important;min-width:0;flex-wrap:wrap}
+#mapView .library-toolbar .library-progress{display:flex;align-items:center;gap:9px;width:auto;flex:0 0 auto;padding-right:14px;border-right:1px solid var(--border);min-width:0}
+#mapView .library-toolbar .library-progress>div{display:contents}
+#mapView .library-toolbar .library-progress strong{font-size:15px;letter-spacing:-.025em}
+#mapView .library-toolbar #libraryProgressNote{order:3;font-size:11px;white-space:nowrap}
+#mapView .library-toolbar .library-progress progress{order:2;width:100px;height:6px;flex:none}
+#mapView .library-filter-tabs{display:flex;align-items:center;justify-content:center;gap:3px;flex:1 1 auto;min-width:0}
+#mapView .library-filter-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:35px;padding:7px 9px;white-space:nowrap;min-width:0;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text);font:500 11px/1.4 var(--font-sans);cursor:pointer;box-shadow:none}
+#mapView .library-filter-tab svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#mapView .library-filter-tab:hover{background:var(--surface-2)}
+#mapView .library-filter-tab[aria-pressed="true"]{background:var(--primary-fill);color:var(--primary-ink)}
+#mapView .library-filter-tab[aria-expanded="true"],#mapView .library-filter-tab.has-filter{border-color:var(--border);background:var(--surface-2)}
+#mapView .library-filter-value{max-width:78px;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:var(--muted)}
+#mapView .library-toolbar .library-heading-actions{flex:0 0 auto;margin-left:auto;gap:8px}
+#mapView .library-toolbar .filters{padding:0!important;border:0!important;margin:0!important;display:flex;flex-wrap:nowrap!important;align-items:center}
+#mapView .library-toolbar .catalog-search-wrap{flex:1 1 0!important;min-width:0;max-width:none}
+#mapView .library-toolbar #librarySort{flex:0 0 auto!important;width:155px;max-width:none!important}
+#mapView .library-filter-panel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+#mapView .library-filter-field{display:flex;align-items:center;gap:10px;max-width:100%;min-width:0;color:var(--muted);font:500 11px/1.4 var(--font-sans)}
+#mapView .library-filter-field select{min-width:130px;max-width:min(260px,55vw);height:36px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:500 12px var(--font-sans)}
+#mapView .library-clear-filter,#mapView .library-list-link{font:500 11px var(--font-sans);color:var(--text);background:transparent;border:0;padding:8px;border-radius:6px;cursor:pointer}
+#mapView .library-clear-filter:hover,#mapView .library-list-link:hover{background:var(--surface-2)}
+#mapView .library-toolbar :is(button,select,a):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:1100px){
+ #mapView .library-toolbar .library-progress{border-right:0;padding-right:0}
+ #mapView .library-filter-tabs{order:3;flex:1 1 100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}
+ #mapView .library-filter-tab{flex:0 0 auto}
+}
+@media(max-width:620px){
+ #mapView .library-toolbar{padding:10px}
+ #mapView .library-toolbar .library-heading{gap:9px!important}
+ #mapView .library-toolbar .library-progress{gap:6px;flex-wrap:wrap}
+ #mapView .library-toolbar .library-progress strong{font-size:13px}
+ #mapView .library-toolbar .library-progress progress{width:58px}
+ #mapView .library-toolbar .library-heading-actions{width:auto}
+ #mapView .library-toolbar #librarySort{width:112px;min-width:0!important}
+ #mapView .library-filter-tab{padding:6px 8px}
+}

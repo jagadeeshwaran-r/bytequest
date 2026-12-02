@@ -600,7 +600,49 @@ addEventListener("hashchange",route);
 $("patternFilter").replaceChildren(new Option("All problem patterns",""),...[...new Set(problems.map(p=>p.pattern||p.topic))].sort().map(v=>new Option(v,v)));
 $("topicFilter").innerHTML+=[...topics].map(t=>'<option>'+html(t)+'</option>').join("");
 let libraryPage=1,bookmarkOwner=null,libraryBookmarks=new Set(),libraryCandidates=[];
+const libraryFilterIds={topics:"topicFilter",companies:"libraryCompany",difficulty:"difficultyFilter",lists:"statusFilter"};
+const libraryTabs=[...$("mapView").querySelectorAll("[data-library-tab]")];
+let openLibraryFilter=null;
+function syncLibraryTabs(){
+ const active=Object.values(libraryFilterIds).some(id=>$(id).value)||$("patternFilter").value||$("techniqueFilter").value;
+ for(const button of libraryTabs){
+  const key=button.dataset.libraryTab;
+  if(key==="all"){button.setAttribute("aria-pressed",String(!active));continue;}
+  const select=$(libraryFilterIds[key]),value=select.value,caption=button.querySelector(".library-filter-value");
+  button.setAttribute("aria-expanded",String(openLibraryFilter===key));
+  button.classList.toggle("has-filter",!!value);
+  caption.hidden=!value;
+  caption.textContent=value?select.selectedOptions[0]?.textContent||value:"";
+  button.title=value?button.querySelector("span").textContent+": "+caption.textContent:"";
+ }
+ $("libraryClearFilter").disabled=!openLibraryFilter||!$(libraryFilterIds[openLibraryFilter]).value;
+}
+function showLibraryFilter(key){
+ openLibraryFilter=key;
+ $("libraryFilterPanel").hidden=!key;
+ $("libraryFilterPanel").querySelectorAll("[data-library-field]").forEach(field=>field.hidden=field.dataset.libraryField!==key);
+ syncLibraryTabs();
+}
 function resetLibrary(){libraryPage=1;renderMap();}
+for(const button of libraryTabs)button.onclick=()=>{
+ const key=button.dataset.libraryTab;
+ if(key==="all"){
+  for(const id of [...Object.values(libraryFilterIds),"patternFilter","techniqueFilter"])$(id).value="";
+  showLibraryFilter(null);resetLibrary();return;
+ }
+ showLibraryFilter(openLibraryFilter===key?null:key);
+};
+$("libraryClearFilter").onclick=()=>{
+ if(!openLibraryFilter)return;
+ $(libraryFilterIds[openLibraryFilter]).value="";
+ resetLibrary();
+};
+$("mapView").addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&openLibraryFilter&&event.target.closest(".library-toolbar")&&event.target!==$("searchInput")){
+  event.preventDefault();const key=openLibraryFilter;showLibraryFilter(null);
+  libraryTabs.find(button=>button.dataset.libraryTab===key)?.focus();
+ }
+});
 ["topicFilter","patternFilter","techniqueFilter","difficultyFilter","statusFilter","libraryCompany","librarySort"].forEach(id=>$(id).onchange=resetLibrary);
 $("searchInput").oninput=resetLibrary;
 $("questGrid").addEventListener("keydown",event=>{
@@ -653,7 +695,7 @@ function refreshSolveLists(){
   renderSolveLists($("solve-listsView"),problems,state.solved,accountHistoryStatus,changeProblem,selectedSolveList(location.hash));
 }
 function renderMap(){
-  refreshSolveLists();loadLibraryBookmarks();refreshLibraryCompanies();
+  refreshSolveLists();loadLibraryBookmarks();refreshLibraryCompanies();syncLibraryTabs();
   const pattern=$("patternFilter").value,technique=$("techniqueFilter").value;
   const query=$("searchInput").value.trim().toLowerCase(),topic=$("topicFilter").value,level=$("difficultyFilter").value,status=$("statusFilter").value,company=$("libraryCompany").value;
   const numbers=new Map(problems.map((p,i)=>[p.id,i+1])),recent=recentAttempts(state.activity),attempted=new Set(recent);
@@ -661,8 +703,8 @@ function renderMap(){
   libraryCandidates=list;
   const page=catalogPage(sortCatalog(list,status==="recent"&&$("librarySort").value==="number"?"recent":$("librarySort").value,numbers,recent),libraryPage);libraryPage=page.page;
   const done=problems.filter(p=>state.solved[p.id]).length,ready=accountHistoryStatus==="ready";
-  $("librarySolved").textContent=ready?done+" / "+problems.length:done+" known solved";
-  $("libraryProgressNote").textContent=ready?(problems.length?Math.round(done/problems.length*100):0)+"% solved":accountHistoryStatus==="failed"?"Sync unavailable":"Checking progress…";
+  $("librarySolved").textContent=ready?done+" / "+problems.length+" solved":done+" known solved";
+  $("libraryProgressNote").textContent=ready?(problems.length?Math.round(done/problems.length*100):0)+"%":accountHistoryStatus==="failed"?"Sync unavailable":"Checking progress…";
   $("libraryProgressBar").max=Math.max(1,problems.length);$("libraryProgressBar").value=done;
   $("libraryPick").disabled=!ready||!list.some(p=>!state.solved[p.id]);
   $("libraryContinue").hidden=!state.current||!problems.some(p=>p.id===state.current);
