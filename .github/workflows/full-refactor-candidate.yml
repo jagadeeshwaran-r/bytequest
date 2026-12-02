@@ -1,0 +1,78 @@
+# One-shot candidate builder for the expressly requested readability branch.
+# No production deployment or merge is performed by this workflow.
+name: Full readability refactor candidate
+on:
+  pull_request:
+    types: [opened]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  format-candidate:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'refactor/full-codebase-readability'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FORMAT_TOOL_ROOT: ${{ runner.temp }}/full-style-tools
+      FORMAT_REPORT_DIR: ${{ runner.temp }}/full-style-report
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install pinned formatting tools outside application
+        run: npm install --prefix "$FORMAT_TOOL_ROOT" --no-save --no-package-lock --ignore-scripts prettier@3.6.2 prettier-plugin-java@2.7.5
+      - name: Format tracked first-party files and verify idempotence
+        id: formatting
+        run: |
+          node scripts/format-repository.mjs --write
+          node scripts/format-repository.mjs --check
+          git diff --stat
+          git diff --binary > "$FORMAT_REPORT_DIR/format.patch"
+      - name: Commit the reviewable candidate locally
+        id: candidate
+        run: |
+          git add -u
+          if git diff --cached --quiet; then
+            echo "created=false" >> "$GITHUB_OUTPUT"
+          else
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "style: format tracked first-party source files"
+            echo "created=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install existing application dependencies
+        run: npm ci --ignore-scripts
+      - name: Build Java bridge and run full existing regression suite
+        run: |
+          npm run build
+          npm test
+      - name: Authenticated HTTP integration and browser test syntax
+        if: success()
+        run: |
+          node tests/authenticated-http-e2e.mjs
+          node --check tests/e2e/staging-settings.mjs
+          node --check tests/e2e/authenticated-staging.mjs
+      - name: Push candidate to exact draft branch (never main)
+        if: always() && steps.formatting.outcome == 'success' && steps.candidate.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A non-fast-forward rejection protects any newer developer commits.
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/refactor/full-codebase-readability
+      - name: Upload inventory and candidate diff
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: full-readability-refactor
+          path: ${{ runner.temp }}/full-style-report
+          if-no-files-found: warn

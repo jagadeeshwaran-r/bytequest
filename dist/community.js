@@ -1,3 +1,8 @@
+/**
+ * Community and profile page controller. Renders cached profile snapshots when available,
+ * then reconciles live server data. Account and route epochs guard against stale
+ * asynchronous results.
+ */
 import {mountCreatorAccess} from './creator-access.js?v=workbench-1';
 import {companies} from './companies.js?v=social-1';
 import {profileMarkup,profileAvatar,publicProfileHref} from './profile-view.js?v=lifetime-awards-1&github=1&streak-correction=1&badge-7-compact=8&compact-profile=2&unified=1&streak-logo=original&calendar-minimal=1';
@@ -71,6 +76,10 @@ async function boot(){
    if(ticket===bootEpoch)message(cachedSelf?'Showing saved profile while account data reconnects.':e.message,true);
  }
 }
+/**
+ * Resolve the current community route for the signed-in account; stale responses must not
+ * render after navigation.
+ */
 async function route(){if(!self||!cloud.user)return;const ticket=++epoch,hash=location.hash.slice(1)||'me';if(hash!=='edit'&&$('profileEditDialog').open)$('profileEditDialog').close();for(const id of ['discover','profile','edit','inbox','roles'])$(id+'Panel').hidden=true;$('connections').replaceChildren();$('connectionsDialog').close();creatorAccess.reset();
  try{
   if(hash==='discover'){shell.focusSearch();location.hash='me';return;}
@@ -102,6 +111,10 @@ async function route(){if(!self||!cloud.user)return;const ticket=++epoch,hash=lo
   }
  }catch(e){if(ticket===epoch)message(e.message,true);}}
 function fillProfile(){const p=self.profile||{};for(const key of ['organization_type','organization_name','organization_url','linkedin_url','github_url'])document.getElementById('detail_'+key).value=p[key]||'';$('profileUsername').value=p.username||'';$('profileName').value=p.display_name||cloud.user?.user_metadata?.full_name||'';$('profileBio').value=p.bio||'';$('profileAvatar').value=p.uploadedAvatar?'':p.avatar_url||'';$('photoPreview').hidden=!p.avatar_url;$('photoPreview').src=p.avatar_url||'';const preferences=profilePreferences(self.profile);$('profileDiscoverable').checked=preferences.discoverable;$('profilePresence').checked=preferences.show_presence;pendingPhoto=null;$('profilePhotoFile').value='';$('profileEditStatus').hidden=true;$('profileEditStatus').textContent='';$('profileEditStatus').dataset.error='false';updateProfilePreview();}
+/**
+ * Render a profile snapshot and bind its interactive controls. Live presence remains
+ * separate from persistent profile cache data.
+ */
 function renderProfile(r,{presencePending=false}={}){
  stopStreakCountdown();stopStreakCountdown=()=>{};
  viewedProfileResult=r;viewedTarget=r.profile.public_id;analytics?.dispose();const p=r.profile;$('profileContent').innerHTML=profileMarkup(r,{catalogCount:catalog.length,catalog,admin:self.admin,canFollow:Boolean(self.profile?.discoverable)});

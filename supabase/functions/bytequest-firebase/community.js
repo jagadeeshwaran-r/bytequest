@@ -1,7 +1,15 @@
+/**
+ * Community request contract validation. Normalizes action-specific inputs before the
+ * database layer enforces ownership, friendship and access policies.
+ */
 import {profileDetails} from './domain/profile-fields.js';
 import {HttpError} from './handler.js';
 const actions=new Set(['creator-search','problem-authors','chat-list','chat-thread','chat-send','chat-read','live-events-poll','submission-list','submission-read','submission-history','submission-public-list','submission-public-share','friend-analytics','leaderboard','presence','profile-presence','friend-presence','self','profile-save','search','profile','follow','followers','following','notifications','notifications-read','roles','role-set']);
 export const communityActions=actions;
+/**
+ * Validate and normalize the fields allowed by a community action. Invalid identifiers,
+ * cursors, profile values or filters fail with a user-safe HTTP error.
+ */
 export function validateCommunity(action,body){
  const data={};
  if(['chat-thread','chat-send','chat-read'].includes(action)){

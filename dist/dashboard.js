@@ -1,3 +1,8 @@
+/**
+ * Solving analytics controller. Translates solve history into chart series, handles date
+ * filters and friend comparisons, and coordinates chart animation. Analytics are derived
+ * views, not authoritative submission records.
+ */
 import {createRhythmMotion} from './rhythm-motion.js?v=2';
 import {rollingSolveRange,latestActiveMonth,bucketSolves,solveEvents,chartValues,chartDomain,straightPath,visiblePeriodCount,topicProgress,forecastSolvePace,smoothPath} from './dashboard-model.js?v=backtested-1&month-boundary=1&range=1';
 import {escapeHtml as h} from './community-model.js';

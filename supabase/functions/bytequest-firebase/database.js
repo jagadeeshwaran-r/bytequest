@@ -1,5 +1,14 @@
+/**
+ * Privileged database and object-storage adapter. This module runs only in the Edge
+ * Function; service credentials must never reach the browser. RPC ownership derives from
+ * the authenticated API.
+ */
 import {createClient} from "@supabase/supabase-js";
 import {HttpError} from "./handler.js";
+/**
+ * Build the server-only Supabase adapter. Converts database errors into safe API errors
+ * and signs private avatar URLs for authorized response rows.
+ */
 export function createDatabase(url,serviceKey,{fetchImpl=fetch}={}){
   // This privileged client exists only in the Edge Function. Never bundle it into dist/.
   const client=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:fetchImpl}});

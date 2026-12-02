@@ -1,3 +1,8 @@
+/**
+ * Practice workspace and catalog entry point. Coordinates account-scoped progress, editor
+ * state, catalog navigation and judge requests. Durable state is updated before
+ * asynchronous visual or cloud work.
+ */
 import {createFrameTask,createCatalogSnapshot} from "./render-budget.js?v=1";
 import {sortCatalog,catalogPage,pickUnsolved,readBookmarks,recentAttempts} from './library-discovery.js?v=1';
 import {profileAvatar,publicProfileHref} from './profile-view.js?v=workbench-1';
@@ -106,6 +111,11 @@ const judge={run:(source,p,cases)=>language==="java"?javaJudge.run(source,p,case
 const javaOnlyProblem=p=>Boolean(p?.params?.some(param=>param.type==="ListNode"||param.type==="TreeNode"||param.type==="int[][]")||["ListNode","int[][]"].includes(p?.returns));
 function setLanguage(v){if(!languages[v])return;if(javaOnlyProblem(current)&&v!=="java"){notify("Linked-list and tree problems currently support Java 17 only.");return;}if(busy)stopRun();language=v;try{localStorage.setItem("bytequest.language",v);}catch{}renderPractice();}
 $("languageSelect").onchange=e=>setLanguage(e.target.value);
+/**
+ * Persist the current account's progress locally before scheduling cloud synchronization.
+ * Returns whether local persistence succeeded; a storage failure must remain visible to
+ * the learner.
+ */
 function persist({scheduleSync=true}={}) {
   try{
     writeLocalProgress(storageKey,state);storageOK=true;
@@ -192,6 +202,10 @@ document.addEventListener("keydown",event=>{
   if(busy){notify("A run is already in progress.");return;}
   run(false);
 });
+/**
+ * Render the currently selected problem and language. The caller owns selection and
+ * account changes; this routine does not award solve credit.
+ */
 function renderPractice() {
   if(javaOnlyProblem(current)&&language!=="java"){language="java";try{localStorage.setItem("bytequest.language","java");}catch{}}
   for(const option of $("languageSelect").options)option.disabled=javaOnlyProblem(current)&&option.value!=="java";
@@ -705,6 +719,10 @@ function refreshSolveLists(){
   if($("solve-listsView").hidden)return;
   renderSolveLists($("solve-listsView"),problems,state.solved,accountHistoryStatus,changeProblem,selectedSolveList(location.hash));
 }
+/**
+ * Render the visible problem catalog using current filters, progress and bookmarks. Hidden
+ * views are rebuilt only when opened.
+ */
 function renderMap(){
   refreshSolveLists();
   // The visible route renders the latest model when the library is opened.
@@ -906,6 +924,10 @@ async function refreshCloudProgress(owner=accountOwner,epoch=accountEpoch){
   progressRefreshInFlight=task;
   try{return await task;}finally{if(progressRefreshInFlight===task)progressRefreshInFlight=null;}
 }
+/**
+ * Switch all account-scoped state to the new verified browser identity. Epoch checks
+ * prevent work started for a previous owner from modifying the current account.
+ */
 async function changeAccount(user){
   const owner=user?.id||null;
   // The local account is ready as soon as its owner-scoped progress is read.
@@ -998,6 +1020,10 @@ async function changeAccount(user){
   // owner-scoped local progress became ready, before noncritical UI work.
 }
 
+/**
+ * Merge the latest local and remote progress with optimistic revisions. Keep unsynced work
+ * on the device when connectivity or account verification fails.
+ */
 async function syncCloud(){
   clearTimeout(syncTimer);
   if(!cloud.user){
@@ -1070,6 +1096,11 @@ async function syncCloud(){
 // Start with the cached library for instant paint, then revalidate in the background.
 let lastCatalogRevalidation=0;
 const appliedCatalog=createCatalogSnapshot();
+/**
+ * Refresh published problem definitions, retaining the current selection when possible.
+ * Failed requests keep the last usable catalog; unchanged snapshots skip full DOM
+ * reconstruction.
+ */
 async function refreshCatalog({force=false}={}){
   const status=$("catalogSyncStatus"),button=$("refreshProblemCatalog");
   if(!cloud.enabled){

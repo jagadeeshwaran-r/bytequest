@@ -1,9 +1,21 @@
+/**
+ * Server-sent events over authenticated POST. Durable database cursors and bounded
+ * connection lifetime support reconnection without putting credentials into URLs.
+ */
 // Authenticated POST/SSE keeps tokens out of URLs and replays durable per-user events.
 // Adaptive polling reduces quiet-room DB and UI work while preserving fast updates.
+/**
+ * Return the adaptive polling delay in milliseconds. Quiet streams back off while new
+ * events reset the interval.
+ */
 export function nextLivePollDelay(idlePolls,baseMs=1000){
  const ms=Number.isFinite(baseMs)&&baseMs>=0?baseMs:1000;
  return idlePolls<3?ms:Math.min(idlePolls<6?ms*2:ms*3,Math.max(ms,2500));
 }
+/**
+ * Create a bounded SSE response for a verified owner. Stop polling after cancellation or
+ * the configured connection duration; send only sanitized reconnect errors.
+ */
 export function liveEventResponse({req,headers,owner,db,durationMs=50000,intervalMs=1000}){
  let cancelled=false;const encoder=new TextEncoder();req.signal.addEventListener('abort',()=>{cancelled=true;},{once:true});
  const stream=new ReadableStream({async start(controller){

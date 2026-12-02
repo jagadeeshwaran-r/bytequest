@@ -1,4 +1,13 @@
+/**
+ * Authenticated live-update lifecycle. Uses durable account-scoped cursors and
+ * foreground-only connections to recover missed events without storing authentication
+ * tokens.
+ */
 // A durable cursor recovers transitions that snapshot polling can miss. Tokens stay in headers.
+/**
+ * Attach live stream, retry and visibility handlers. Returned lifecycle methods switch
+ * owners or release listeners and pending connections.
+ */
 export function mountLiveEvents(cloud,{onBatch=()=>{},onResume=()=>{},win=window,doc=document}={}){
  let owner=null,cursor=null,announcementCursor=null,generation=0,controller=null,retry=null,disposed=false,failures=0;
  const visible=()=>doc.visibilityState==='visible'&&doc.hasFocus()&&!cloud.deletionPending;

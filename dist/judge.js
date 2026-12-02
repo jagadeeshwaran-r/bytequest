@@ -1,3 +1,7 @@
+/**
+ * Browser Java compilation bridge and test-harness serialization. Executes practice code
+ * locally; browser verdicts are not a substitute for authenticated server verification.
+ */
 export function javaLiteral(value, type, asciiOnly = true) {
   if (type === "int[]") {
     if (!Array.isArray(value) || value.length > 10000 || value.some(v => !Number.isInteger(v) || Math.abs(v) > 1000000000)) throw new Error("Expected an array of integers (at most 10,000 values).");
