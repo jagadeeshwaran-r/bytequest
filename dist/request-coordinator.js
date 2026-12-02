@@ -1,3 +1,7 @@
+/**
+ * In-flight request coalescing and bounded local timing samples. Only allowlisted read
+ * actions share work; completed results, live updates and writes are never cached.
+ */
 // Pure request coalescing: duplicate read calls made while an identical
 // request is still in flight share its result. No private responses are cached.
 // Presence, chat, notifications, auth, progress and any write are excluded.
@@ -5,6 +9,10 @@ export const COALESCED_READS=new Set([
  'self','profile','leaderboard','search','followers','following','friend-analytics',
  'submission-list','submission-history','submission-read','problem-authors'
 ]);
+/**
+ * Create an account-scoped coordinator. Identical eligible requests share a promise only
+ * until it settles; failures are not retained.
+ */
 export function createRequestCoordinator({clock=()=>globalThis.performance?.now?.()??Date.now()}={}){
  const pending=new Map(),samples=new Map();
  let avoided=0;
