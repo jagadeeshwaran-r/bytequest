@@ -1,7 +1,15 @@
+/**
+ * Tab-local online presence lifecycle. Only actual interaction in a focused visible
+ * document renews the lease; background requests do not count as activity.
+ */
 import {IDLE_MS,isActive} from './presence-model.js';
 // Activity is tab-local. Background network requests never extend this lease.
 export const PRESENCE_HEARTBEAT_MS=12000;
 export const PRESENCE_INPUT_THROTTLE_MS=12000;
+/**
+ * Attach presence activity listeners and a heartbeat. Monotonic per-page sequences allow
+ * the server to reject stale arrival updates.
+ */
 export function mountPresence(cloud,{win=window,doc=document,now=()=>Date.now(),setTimer=setTimeout,clearTimer=clearTimeout}={}){
  const page=crypto.randomUUID();let owner=null,sequence=0,lastInput=now(),lastSent=0,lastState=false,timer=null,trailing=null,stopped=false;
  const active=()=>!stopped&&isActive({visible:doc.visibilityState==='visible',focused:doc.hasFocus(),lastInput,now:now()});
