@@ -67,3 +67,11 @@ assert.ok(app.includes('$("librarySolvedSuffix").hidden=!ready'),'Never imply co
 assert.ok(polish.includes('grid-template-columns:minmax(0,1fr) minmax(0,1.85fr) auto'),'Desktop progress, tabs and actions share a row');
 assert.ok(polish.includes('grid-template-columns:minmax(0,1fr) 148px'),'Search and sort share second row');
 assert.ok(html.includes('account-menu=1&amp;catalog-tabs=2'),'Retain merged account menu asset version');
+
+assert.ok(polish.includes('padding:9px 14px;margin-bottom:6px'),'Compact toolbar outer padding');
+assert.ok(polish.includes('gap:14px!important;margin:0 0 8px!important'),'Reduce row separation');
+assert.ok(polish.includes('height:32px;min-height:32px;padding:0 12px'),'Compact action buttons');
+assert.ok(polish.includes('height:34px!important;min-height:34px!important'),'Compact search and sort');
+assert.ok(polish.includes('height:38px!important;min-height:38px!important'),'Retain larger mobile search controls');
+assert.ok(html.includes('tabs=2&amp;density=1'),'Refresh compact toolbar stylesheet');
+console.log('PASS: compact two-row catalog toolbar and responsive controls.');
