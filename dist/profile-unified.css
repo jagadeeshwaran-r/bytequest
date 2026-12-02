@@ -1,16 +1,16 @@
 /* Unified ProSolver profile: single summary, activity, and consistent cards. */
 .community-page .community-main:has(#profilePanel:not([hidden])){max-width:1320px!important;width:100%;box-sizing:border-box;padding-inline:24px!important;padding-top:16px!important}
-.community-page #profileContent .profile-main-card.profile-unboxed{display:grid!important;gap:16px!important;width:100%;max-width:none;margin:0 auto!important;padding:0!important;--profile-section-inset:20px;--profile-section-gap:16px;min-width:0}
-.community-page #profileContent .profile-overview,.community-page #profileContent .profile-calendar-section,.community-page #profileContent .recent-solves,.community-page #profileAnalytics .dashboard-chart,.community-page #profileContent .profile-expertise{box-sizing:border-box;min-width:0;border:1px solid var(--border)!important;border-radius:12px!important;background:var(--surface)!important;background-image:none!important;box-shadow:none!important;padding:20px!important;margin:0!important}
-.community-page #profileContent .profile-overview{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:16px!important;align-items:stretch!important}
+.community-page #profileContent .profile-main-card.profile-unboxed{display:grid!important;gap:12px!important;width:100%;max-width:none;margin:0 auto!important;padding:0!important;--profile-section-inset:16px;--profile-section-gap:12px;min-width:0}
+.community-page #profileContent .profile-overview,.community-page #profileContent .profile-calendar-section,.community-page #profileContent .recent-solves,.community-page #profileAnalytics .dashboard-chart,.community-page #profileContent .profile-expertise{box-sizing:border-box;min-width:0;border:1px solid var(--border)!important;border-radius:12px!important;background:var(--surface)!important;background-image:none!important;box-shadow:none!important;padding:16px!important;margin:0!important}
+.community-page #profileContent .profile-overview{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;align-items:stretch!important}
 .community-page #profileContent .profile-hero{align-items:center!important;gap:12px 16px!important;padding:0!important}
 .community-page #profileContent .profile-hero .profile-actions{flex:0 1 auto!important;max-width:100%!important;margin:0 0 0 auto!important;align-self:center!important}
 .community-page #profileContent .profile-hero>.profile-avatar-frame{width:64px!important;height:64px!important;flex:0 0 64px}
 .community-page #profileContent .profile-title{font-size:24px!important;line-height:1.25!important;margin:0 0 4px!important}
-.community-page #profileContent .profile-summary-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:12px 20px;border-top:1px solid var(--border);padding-top:16px;min-width:0}
+.community-page #profileContent .profile-summary-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:12px 20px;border-top:1px solid var(--border);padding-top:12px;min-width:0}
 .community-page #profileContent .profile-summary-grid:has(>.streak-awards){grid-template-columns:minmax(0,3fr) minmax(84px,1fr)}
 .community-page #profileContent .profile-overview .social-stats.profile-metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;padding:0!important;margin:0!important;border:0!important;align-items:start!important}
-.community-page #profileContent .profile-overview .profile-metrics .social-stat{grid-template-rows:18px 40px minmax(22px,auto)!important;justify-items:start!important;text-align:left!important;gap:4px!important;min-width:0!important}
+.community-page #profileContent .profile-overview .profile-metrics .social-stat{grid-template-rows:16px 36px minmax(18px,auto)!important;justify-items:start!important;text-align:left!important;gap:4px!important;min-width:0!important}
 .community-page #profileContent .profile-overview .profile-metrics .social-stat .metric-label{font-size:11px!important;line-height:16px!important;text-align:left!important}
 .community-page #profileContent .profile-overview .profile-metrics .social-stat b{font-size:clamp(26px,3vw,34px)!important;letter-spacing:-.045em!important;line-height:1.1!important;justify-content:flex-start!important;text-align:left!important;min-height:0!important;height:auto!important}
 .community-page #profileContent .profile-overview .profile-metrics .social-stat b small{font-size:11px!important}
@@ -105,16 +105,16 @@ html[data-theme] .community-page #profileContent .profile-summary-grid .streak-a
    baseline, even when Advanced filters is expanded. */
 .community-page #profilePanel:not([hidden]),.community-page #profileContent{width:100%;min-width:0;box-sizing:border-box}
 .community-page #profileContent .profile-bottom-grid #profileAnalytics .chart-heading{
- display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center!important;gap:10px 12px!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center!important;gap:6px 8px!important;
 }
 .community-page #profileContent .profile-bottom-grid #profileAnalytics .chart-heading>div:first-child{grid-column:1;grid-row:1;min-width:0}
 .community-page #profileContent .profile-bottom-grid #profileAnalytics .chart-heading h2{margin:0!important}
 .community-page #profileContent .profile-bottom-grid #profileAnalytics .chart-filters{display:contents!important}
-.community-page #profileContent #profileAnalytics #graphRange{grid-column:2;grid-row:1;justify-self:end}
-.community-page #profileContent #profileAnalytics .rhythm-advanced{grid-column:1/-1;grid-row:2;justify-self:start;width:100%}
+.community-page #profileContent #profileAnalytics #graphRange{grid-column:4;grid-row:1;justify-self:end}
+.community-page #profileContent #profileAnalytics .rhythm-advanced{grid-column:2;grid-row:1;justify-self:end;width:auto}
 .community-page #profileContent #profileAnalytics .rhythm-advanced summary{width:fit-content;max-width:100%;box-sizing:border-box}
 .community-page #profileContent #profileAnalytics .rhythm-advanced-fields{margin-top:8px;justify-content:flex-start}
-.community-page #profileContent #profileAnalytics .rhythm-custom-dates{grid-column:1/-1;grid-row:3;justify-content:flex-start;margin-top:0}
+.community-page #profileContent #profileAnalytics .rhythm-custom-dates{grid-column:1/-1;grid-row:4;justify-content:flex-start;margin-top:0}
 .community-page #profileContent .profile-bottom-grid #profileAnalytics #frequencyChart{max-height:none!important}
 @media(max-width:760px){
  .community-page .community-main:has(#profilePanel:not([hidden])){padding-inline:16px!important}
@@ -131,3 +131,46 @@ html[data-theme] .community-page #profileContent .profile-summary-grid .streak-a
 .community-page #profileContent .profile-calendar-section .activity-legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px!important}
 .community-page #profileContent .profile-calendar-section .calendar-key{gap:5px}
 .community-page #profileContent .profile-calendar-section .calendar-key-active{margin-left:8px}
+
+/* Compact profile density; avatar and streak badge artwork unchanged. */
+.community-page #profileContent .profile-calendar-section .calendar-heading{margin-bottom:6px!important}
+.community-page #profileContent .profile-calendar-section .activity-legend{margin-top:4px!important}
+.community-page #profileContent .profile-calendar-section #profileCalendarYear{min-height:32px;height:32px;padding-block:4px}
+.community-page #profileContent .profile-bottom-grid{gap:12px}
+.community-page #profileContent .profile-bottom-grid #profileAnalytics .graph-scroll{padding:2px 0!important}
+.community-page #profileContent .profile-bottom-grid #profileAnalytics .graph-legend{margin:4px 0!important}
+.community-page #profileContent #profileAnalytics .chart-heading .comparison-controls{
+ grid-column:3;grid-row:1;justify-self:end;display:block;margin:0!important;padding:0!important;border:0!important;min-width:0;
+}
+.community-page #profileContent #profileAnalytics .chart-heading .comparison-controls[hidden]{display:none!important}
+.community-page #profileContent #profileAnalytics .chart-heading .friend-picker{width:auto;min-width:0;max-width:100%}
+.community-page #profileContent #profileAnalytics .chart-heading :is(.rhythm-advanced,.friend-picker)>summary{
+ box-sizing:border-box;width:auto;min-width:0;min-height:32px;padding:6px 10px;
+ border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--surface);
+ font:500 11px/1.5 var(--font-sans,system-ui);white-space:nowrap;cursor:pointer;
+}
+.community-page #profileContent #profileAnalytics .chart-heading #graphRange{
+ min-height:32px;height:32px;padding-block:4px;box-sizing:border-box;
+}
+.community-page #profileContent #profileAnalytics .chart-heading .rhythm-advanced[open]{
+ grid-column:1/-1;grid-row:2;justify-self:stretch;
+}
+.community-page #profileContent #profileAnalytics .chart-heading .comparison-controls:has(.friend-picker[open]){
+ grid-column:1/-1;grid-row:3;justify-self:stretch;
+}
+.community-page #profileContent #profileAnalytics .chart-heading .friend-picker[open] .friend-picker-panel{
+ position:static!important;width:min(100%,420px);max-width:100%;box-sizing:border-box;
+ margin-top:6px;box-shadow:none!important;
+}
+.community-page #profileContent #profileAnalytics .chart-heading .rhythm-advanced-fields{margin-top:6px}
+.community-page #profileContent #profileAnalytics .chart-footnote{margin-top:4px!important}
+@media(max-width:650px){
+ .community-page #profileContent .profile-bottom-grid #profileAnalytics .chart-heading{grid-template-columns:minmax(0,1fr) auto;gap:6px!important}
+ .community-page #profileContent #profileAnalytics .chart-heading #graphRange{grid-column:2;grid-row:1;min-height:36px;height:36px}
+ .community-page #profileContent #profileAnalytics .chart-heading .rhythm-advanced{grid-column:1;grid-row:2;justify-self:start}
+ .community-page #profileContent #profileAnalytics .chart-heading .comparison-controls{grid-column:2;grid-row:2}
+ .community-page #profileContent #profileAnalytics .chart-heading .rhythm-advanced[open]{grid-column:1/-1;grid-row:3}
+ .community-page #profileContent #profileAnalytics .chart-heading .comparison-controls:has(.friend-picker[open]){grid-column:1/-1;grid-row:4}
+ .community-page #profileContent #profileAnalytics .chart-heading .rhythm-custom-dates{grid-row:5}
+ .community-page #profileContent #profileAnalytics .chart-heading :is(.rhythm-advanced,.friend-picker)>summary{min-height:36px}
+}
