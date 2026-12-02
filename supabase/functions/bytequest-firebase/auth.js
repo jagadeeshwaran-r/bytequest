@@ -1,3 +1,7 @@
+/**
+ * Firebase ID token verification at the server trust boundary. Caches only Google public
+ * verification keys; every token still undergoes signature and claim validation.
+ */
 import {jwtVerify,decodeProtectedHeader,importX509} from "jose";
 const certificateUrl="https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
 /**
@@ -38,6 +42,11 @@ export function certificateResolver(fetchImpl=fetch,{importKey=importX509,clock=
   };
 }
 const resolveCertificate=certificateResolver();
+/**
+ * Verify an RS256 token for the configured project, including issuer, audience, freshness
+ * and verified Google sign-in. Returns a canonical owner identity on success and throws on
+ * invalid credentials.
+ */
 export async function verifyFirebaseToken(token,{projectId,keyResolver=resolveCertificate,now=new Date()}={}){
   if(!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId||""))throw new Error("Firebase project is not configured");
   if(typeof token!=="string"||token.length>16384||token.split(".").length!==3)throw new Error("Invalid identity token");
