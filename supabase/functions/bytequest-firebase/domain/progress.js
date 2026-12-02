@@ -1,3 +1,8 @@
+/**
+ * Progress serialization, validation and deterministic merge rules. Browser practice
+ * history is owner-scoped and self-reported; server verification is required for protected
+ * references and ranking credit.
+ */
 const idPattern=/^[a-z][a-z0-9-]{1,79}$/;
 const maps=["drafts","solved","notes","confidence","reviews","attempts","modified"];
 const object=value=>value&&typeof value==="object"&&!Array.isArray(value);
@@ -23,6 +28,10 @@ function normalizePractice(row){
     passed:row.passed,total:row.total,elapsedMs:elapsed,
     hiddenSkipped:row.hiddenSkipped===true,customCount:Number.isInteger(row.customCount)&&row.customCount>=0&&row.customCount<=8?row.customCount:0};
 }
+/**
+ * Normalize and deduplicate practice history, retaining only bounded recent entries and
+ * source bytes.
+ */
 export function normalizePracticeSubmissions(rows){
  const byId=new Map();
  if(Array.isArray(rows))for(const row of rows.slice(-250)){
@@ -40,6 +49,10 @@ export function normalizePracticeSubmissions(rows){
 
 const time=value=>Number.isFinite(value)&&value>=0?value:0;
 export function blankProgress(){return{version:1,current:"two-sum",currentUpdated:0,drafts:{},solved:{},notes:{},confidence:{},activity:[],days:[],acceptedDays:[],reviews:{},attempts:{},modified:{},practiceSubmissions:[]};}
+/**
+ * Validate an untrusted backup or cloud payload and return the normalized supported
+ * fields.
+ */
 export function validateProgress(value) {
   if(!object(value)||value.version!==1)throw new Error("This is not a ByteQuest progress backup.");
   const clean=blankProgress();
@@ -91,12 +104,20 @@ export function mergeProgress(first,second) {
 
 const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
 function utcDay(at){return Number.isFinite(at)&&at>0&&at<7258118400000?new Date(at).toISOString().slice(0,10):null;}
+/**
+ * Derive distinct UTC calendar days from first-solve timestamps, excluding invalid and
+ * future entries.
+ */
 export function firstSolveDays(solved={},now=Date.now()){
  const latest=utcDay(now);
  if(!latest||!object(solved))return [];
  return [...new Set(Object.values(solved).filter(at=>Number.isFinite(at)&&at>0&&at<=now)
    .map(utcDay).filter(d=>validDay(d)&&d<=latest))].sort().slice(-1000);
 }
+/**
+ * Count consecutive UTC solve days, including a streak ending yesterday when today has not
+ * yet been solved.
+ */
 export function solveStreak(progress,now=Date.now()){
  const today=utcDay(now);if(!today)return 0;
  const days=new Set(firstSolveDays(progress?.solved,now)),cursor=new Date(today+'T00:00:00Z');let count=0;
