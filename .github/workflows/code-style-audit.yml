@@ -34,7 +34,7 @@ jobs:
       - name: Generate reviewable formatting patch in disposable checkout
         run: node scripts/format-audit.mjs --write
       - name: Upload audit and candidate patch
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         if: always()
         with:
           name: prosolver-code-style-audit
