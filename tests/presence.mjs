@@ -13,3 +13,10 @@ const tracker=mountPresence(cloud,{win,doc,now:()=>clock,setTimer:timeout,clearT
 doc.dispatchEvent(new Event('pointermove'));assert.equal(sent.at(-1).body.active,true);const activeSequence=sent.at(-1).body.sequence;focused=false;win.dispatchEvent(new Event('blur'));assert.equal(sent.at(-1).body.active,false);assert.equal(sent.at(-1).leave,true);assert.ok(sent.at(-1).body.sequence>activeSequence);
 const count=sent.length;advance(60000);assert.equal(sent.length,count,'Hidden or unfocused tabs must not send active heartbeats.');focused=true;win.dispatchEvent(new Event('focus'));assert.equal(sent.at(-1).body.active,true);win.dispatchEvent(new Event('pagehide'));assert.equal(sent.at(-1).body.active,false);assert.equal(sent.at(-1).leave,true);tracker.dispose();
 console.log('PASS: 30-second idle cutoff, background/close keepalive, activity resume, clock-safe expiry, avatar stability and presence validation.');
+
+// Preserve server/client clock translation and lease boundaries.
+const clockFixture = receivedPresence({visible: true, online: true, serverNow: '2026-12-01T00:00:00Z', expiresAt: '2026-12-01T00:00:30Z', lastSeen: '2026-11-30T23:59:50Z'}, 100000);
+assert.equal(clockFixture.expiresAtMs, 130000);
+assert.equal(clockFixture.lastSeenMs, 90000);
+assert.equal(presenceOnline(clockFixture, 129999), true);
+assert.equal(presenceOnline(clockFixture, 130000), false);

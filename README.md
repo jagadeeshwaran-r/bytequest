@@ -6,7 +6,7 @@
 
 ProSolver combines executable problems, guided Java explanations, personal progress analytics and a community of learners. A compact, responsive workspace keeps the problem, editor and test results together, with monochrome accents, the “ProSolver” wordmark, a floating glass navigation bar, editorial typography, subtle neutral grids, subtle reveal and spotlight animations, colorful acceptance confetti, and light, dark and system themes. Motion respects reduced-motion preferences.
 
-[**Open ProSolver**](https://jagadeeshwaran-r.github.io/bytequest/) · [Leaderboard](https://jagadeeshwaran-r.github.io/bytequest/leaderboard.html) · [Backend guide](DATABASE.md) · [Product readiness](docs/product-readiness.md) · [Security policy](SECURITY.md) · [Report an issue](https://github.com/jagadeeshwaran-r/bytequest/issues)
+[**Open ProSolver**](https://jagadeeshwaran-r.github.io/bytequest/) · [Leaderboard](https://jagadeeshwaran-r.github.io/bytequest/leaderboard.html) · [Backend guide](DATABASE.md) · [Product readiness](docs/product-readiness.md) · [Code style](docs/CODE-STYLE.md) · [Security policy](SECURITY.md) · [Report an issue](https://github.com/jagadeeshwaran-r/bytequest/issues)
 
 [![Build, test and deploy](https://github.com/jagadeeshwaran-r/bytequest/actions/workflows/pages.yml/badge.svg)](https://github.com/jagadeeshwaran-r/bytequest/actions/workflows/pages.yml)
 

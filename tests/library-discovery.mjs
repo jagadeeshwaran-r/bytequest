@@ -75,3 +75,10 @@ assert.ok(polish.includes('height:34px!important;min-height:34px!important'),'Co
 assert.ok(polish.includes('height:38px!important;min-height:38px!important'),'Retain larger mobile search controls');
 assert.ok(html.includes('tabs=2&amp;density=1'),'Refresh compact toolbar stylesheet');
 console.log('PASS: compact two-row catalog toolbar and responsive controls.');
+
+// Formatting must preserve the functional catalog contract and caller-owned data.
+assert.deepEqual(rows.map(p => p.id), ['a1', 'b2', 'c3']);
+assert.deepEqual(sortCatalog(rows, 'unknown', numbers), rows);
+assert.deepEqual(catalogPage([], 0), {rows: [], page: 1, totalPages: 1, start: 0, end: 0});
+assert.equal(pickUnsolved([], {}, true), null);
+console.log('PASS: catalog helper contracts after readability refactor.');

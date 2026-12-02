@@ -1,5 +1,18 @@
+/**
+ * Submission validation and orchestration for the authenticated service API.
+ * Client-provided scope is validated before selecting a judge; only accepted
+ * server results are recorded here. Browser-only practice is a separate flow.
+ * @module submissions
+ */
 import {requiresJavaStructures} from './domain/java-structures.js';
 import {HttpError} from './handler.js';
+/**
+ * Validate the wire contract and normalize optional explanation fields.
+ * The returned sharing flag respects legacy public-only client privacy.
+ * @param {object} body - Submission payload from the authenticated API.
+ * @returns {object} Normalized submission fields.
+ * @throws {HttpError} If the contract is invalid.
+ */
 export function validateSubmission(body){
  if(typeof body.problemId!=='string'||!/^[a-z][a-z0-9-]{1,63}$/.test(body.problemId)||!['java','python','c','cpp'].includes(body.language)||typeof body.source!=='string'||!body.source.trim()||body.source.length>60000||!Number.isSafeInteger(body.revision)||body.revision<1)throw new HttpError(400,'Choose a current problem, language and solution under 60 KB.');
  if(typeof body.nonce!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.nonce)||typeof body.shared!=='boolean')throw new HttpError(400,'Confirm your submission and sharing preference.');
@@ -15,6 +28,13 @@ export function validateSubmission(body){
   shared:body.scope==='public'?publishPublic:body.shared,scope:body.scope??'complete'};
  for(const [key,max] of [['approach',5000],['timeComplexity',80],['spaceComplexity',80]]){if(typeof (body[key]??'')!=='string'||(body[key]||'').length>max)throw new HttpError(400,'Keep your explanation and complexity notes within their limits.');data[key]=(body[key]||'').trim();}return data;
 }
+/**
+ * Verify a solution against its requested problem revision and allowed suite.
+ * An existing acceptance can be replayed only for the same attempt identity.
+ * @param {object} options - Trusted owner, request body and server dependencies.
+ * @returns {Promise<object>} Submission verdict and verification metadata.
+ * @throws {HttpError} On invalid input, stale revision or conflicting retry.
+ */
 export async function submitSolution({owner,body,db,benchmarkJudge,privateJudge,allowExternalHiddenJudge=false}){
  const data=validateSubmission(body),existing=await db.existingSubmission(owner,data.nonce);
  if(existing){
