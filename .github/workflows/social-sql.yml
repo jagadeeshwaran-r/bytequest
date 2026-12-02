@@ -1,0 +1,41 @@
+name: PostgreSQL social query regression
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: fixture-only
+      PGDATABASE: fixture
+    steps:
+      - uses: actions/checkout@v6
+      - name: Initialize disposable schema and apply real baseline DDL
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f tests/social-query-fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/active-presence.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/social-live.sql
+      - name: Apply forward migration twice and test
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f database/social-query-reliability.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/social-query-reliability.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/social-query-reliability.sql
