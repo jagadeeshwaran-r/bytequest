@@ -1,3 +1,4 @@
+import './performance-work-budget.mjs';
 import './isolated-judge.mjs';
 import './library-discovery.mjs';
 import './solve-lists.mjs';
