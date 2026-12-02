@@ -121,7 +121,6 @@
 .minimal-header .header-theme-switch button[aria-pressed="true"]{background:var(--primary-fill);color:var(--primary-ink)}
 .minimal-header .header-theme-switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .minimal-header .header-theme-switch svg{display:block;width:15px;height:15px;pointer-events:none}
-.minimal-header #profileMenu .theme-choices button[aria-pressed="true"]{background:var(--primary-fill);color:var(--primary-ink);border-color:var(--primary-fill)}
 @media(max-width:1000px){
  .minimal-header .header-tools .friend-search{min-width:0;flex-shrink:1}
  .minimal-header .header-tools .friend-search input{max-width:100%;box-sizing:border-box}
@@ -132,3 +131,26 @@
  .minimal-header .header-theme-switch svg{width:14px;height:14px}
 }
 @media(prefers-reduced-motion:reduce){.minimal-header .header-theme-switch button{transition:none}}
+
+/* Account menu: compact, consistent, keyboard-friendly action rows. */
+.minimal-header #profileMenu{
+ width:232px;min-width:0;max-width:calc(100vw - 32px);box-sizing:border-box;
+ padding:6px;border-radius:12px;top:calc(100% + 8px);text-align:left;
+}
+.minimal-header #profileMenu[hidden],.minimal-header #profileMenu [hidden]{display:none!important}
+.minimal-header #profileMenu>a,.minimal-header #profileMenu #menuAccountSlot>button{
+ display:flex;align-items:center;justify-content:flex-start;gap:9px;
+ width:100%;min-height:35px;box-sizing:border-box;padding:8px 10px!important;margin:0;
+ border:0!important;border-radius:6px;background:transparent!important;box-shadow:none!important;
+ color:var(--text)!important;font:500 12px/1.4 var(--font-sans,system-ui)!important;
+ text-align:left;text-decoration:none;cursor:pointer;
+}
+.minimal-header #profileMenu #menuAccountSlot{display:grid;gap:2px;border-top:1px solid var(--border);padding-top:5px;margin-top:5px}
+.minimal-header #profileMenu>a:hover,.minimal-header #profileMenu #menuAccountSlot>button:hover{background:var(--surface-2)!important}
+.minimal-header #profileMenu :is(a,button):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.minimal-header #profileMenu[data-signed-in="true"] #accountBtn .google-symbol{display:none}
+.minimal-header #profileMenu #menuAccountSlot>.delete-menu-button{color:var(--danger)!important;border-top:1px solid var(--border)!important;border-radius:0 0 6px 6px;margin-top:3px}
+.minimal-header #profileMenu [data-account-action="logout"]::before{
+ content:"";width:15px;height:15px;flex:none;background:currentColor;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 17l5-5-5-5M15 12H3m10-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6'/%3E%3C/svg%3E") center/contain no-repeat;
+}

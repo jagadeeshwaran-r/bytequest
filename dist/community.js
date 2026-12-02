@@ -9,7 +9,7 @@ import {rankCup} from './rewards.js?v=upgrade-2';
 import {receivedPresence,presenceOnline,relativeTime,profilePreferences} from './presence-model.js?v=social-1';
 import {Dashboard} from './dashboard.js?v=topic-directory-1&rhythm-motion=2&month-boundary=1&range=1';
 import {analyticsMarkup} from './profile-analytics.js?v=topic-directory-1&rhythm-motion=2&range=1';
-import {mountShell} from './shell.js?v=quiet-2&online-alerts=1&theme-switch=1';
+import {mountShell} from './shell.js?v=quiet-2&online-alerts=1&theme-switch=1&account-menu=1';
 import {prepareAvatar} from './avatar-upload.js';
 import {Cloud} from './cloud.js?v=outage-1';
 import {createViewCache} from './view-cache.js?v=avatar-1';
@@ -31,7 +31,7 @@ async function boot(){
  lastOwner=owner;self=null;viewedProfileResult=null;creatorAccess.reset();pendingPhoto=null;
  $('profilePhotoFile').value='';shell.setAccount(cloud.user);shell.setAdmin(false);
  $('signedOut').hidden=!!owner;$('signedIn').hidden=!owner;
- $('communityAccount').textContent=owner?'Sign out':'Sign in with Google';
+ $('communityAccount').textContent=owner?'Log out':'Sign in with Google';
  if(!owner){message('Your next good idea starts with one small step.');return;}
  const cachedSelf=viewCache.self(owner);
  // The verified Firebase account can safely reuse its own cached header/profile

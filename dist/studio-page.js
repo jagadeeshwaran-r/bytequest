@@ -3,7 +3,7 @@
 // previously crashed before Firebase could restore an existing session.
 import {Cloud} from './cloud.js?v=outage-1';
 import {Studio} from './studio.js?v=studio-auth-1&feature=rich-statements-1&auth-ready=1&builder=1&tools=2&align=1';
-import {mountShell} from './shell.js?v=quiet-2&online-alerts=1&theme-switch=1';
+import {mountShell} from './shell.js?v=quiet-2&online-alerts=1&theme-switch=1&account-menu=1';
 
 window.__bytequestStudioStarted=true;
 const $=id=>document.getElementById(id);
@@ -23,7 +23,7 @@ function paintAccount(){
   shell.setAccount(user);
   shell.setAdmin(cloud.admin);
   const name=String(user?.user_metadata?.full_name||'Java explorer');
-  $('accountLabel').textContent=user?name.split(' ')[0]:'Sign in with Google';
+  $('accountLabel').textContent=user?'Account settings':'Sign in with Google';
   $('syncLabel').textContent=user?'Account connected':cloud.loginReady?'On this device':'Connecting account';
   $('accountTitle').textContent=user?'Your learning, connected.':'A little more connected.';
   $('accountDescription').textContent=user?'Your Studio drafts and problems belong to this Google account.':'Sign in with Google to publish problems and save your work.';
@@ -123,7 +123,7 @@ $('profileBtn').onclick=()=>{location.href='./community.html#me';};
 $('signOutBtn').onclick=async()=>{
   const button=$('signOutBtn');button.disabled=true;
   try{await cloud.signOut();if($('accountDialog').open)$('accountDialog').close();}
-  catch(error){$('authMessage').textContent=error.message;}
+  catch(error){if(!$('accountDialog').open)openAccount();$('authMessage').textContent=error.message;}
   finally{button.disabled=false;}
 };
 $('exportBtn').onclick=()=>{location.href='./index.html#progress';};
