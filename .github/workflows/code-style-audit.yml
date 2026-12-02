@@ -1,0 +1,42 @@
+name: Repository code style audit
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/code-style-audit.yml'
+      - 'scripts/format-audit.mjs'
+      - '.prettierrc.json'
+      - '.prettierignore'
+      - '.editorconfig'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      FORMAT_REPORT_DIR: ${{ runner.temp }}/prosolver-style-audit
+      PRETTIER_BIN: ${{ runner.temp }}/style-tools/node_modules/.bin/prettier
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install pinned formatter outside repository
+        run: npm install --prefix "$RUNNER_TEMP/style-tools" --no-save --no-package-lock --ignore-scripts prettier@3.6.2
+      - name: Inventory and check tracked files
+        run: node scripts/format-audit.mjs
+      - name: Generate reviewable formatting patch in disposable checkout
+        run: node scripts/format-audit.mjs --write
+      - name: Upload audit and candidate patch
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prosolver-code-style-audit
+          path: ${{ runner.temp }}/prosolver-style-audit
+          if-no-files-found: error
