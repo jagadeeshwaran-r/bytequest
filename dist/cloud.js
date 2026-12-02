@@ -1,3 +1,8 @@
+/**
+ * Browser API transport, public catalog storage and progress synchronization. Firebase
+ * tokens are sent only to the authenticated backend. Public catalog data is distinct from
+ * private progress and live community requests.
+ */
 import {cloudConfig} from "./config.js";
 import {validPublicConfig} from "./public-config.js";
 import {firebaseConfig} from "./firebase-config.js";
@@ -17,6 +22,10 @@ function catalogStorage(fallback){
   if(fallback!==undefined)return fallback;
   try{return globalThis.localStorage||null;}catch{return null;}
 }
+/**
+ * Account-aware API client. Owns in-flight request coordination, catalog fetching and
+ * optimistic progress synchronization; does not make server authorization decisions.
+ */
 export class Cloud {
   constructor(onChange=()=>{},{config=cloudConfig,firebase=firebaseConfig,fetchImpl=(...args)=>globalThis.fetch(...args),sessionFactory=(c,cb)=>new FirebaseSession(c,cb),storage=undefined,now=()=>Date.now(),authTimeoutMs=12000}={}){
     this.config=config;this.fetch=fetchImpl;this.catalogStore=catalogStorage(storage);this.clock=now;this.authTimeoutMs=Number.isFinite(authTimeoutMs)&&authTimeoutMs>=10?authTimeoutMs:12000;this.catalogInFlight=null;this.user=null;this.admin=false;this.canCreate=false;this.onChange=onChange;this.enabled=validPublicConfig(config);this.lastToken=null;this.loginReady=false;this.bootstrap=null;
@@ -85,6 +94,10 @@ export class Cloud {
     try{return await request;}finally{if(this.catalogInFlight===request)this.catalogInFlight=null;}
   }
   requestMetrics(){return this.requests.metrics();}
+  /**
+   * Run an action for the current account. Coalesce only explicitly allowed in-flight reads,
+   * and reject requests for another owner.
+   */
   async request(action,body={},ownerId=this.user?.id){
     if(this.deletionPending&&action!=="account-delete")throw new Error("Account removal is in progress.");
     if(!this.enabled||!ownerId||this.user?.id!==ownerId)throw new Error("Sign in to sync your progress.");
@@ -100,6 +113,10 @@ export class Cloud {
       throw error;
     }
   }
+  /**
+   * Acquire an identity token and issue a bounded authenticated request. Retry once after a
+   * 401 with a forced token refresh.
+   */
   async networkRequest(action,body={},ownerId=this.user?.id){
     if(this.deletionPending&&action!=="account-delete")throw new Error("Account removal is in progress.");
     if(!this.enabled||!ownerId||this.user?.id!==ownerId)throw new Error("Sign in to sync your progress.");
@@ -166,6 +183,10 @@ export class Cloud {
     return result.canCreate===true;
   }
   async loadProgress(userId){const result=await this.account(userId);return {state:validateProgress(result.progress?.payload||blankProgress()),revision:result.progress?.revision||0};}
+  /**
+   * Merge progress using server revisions. Retry compare-and-swap conflicts without
+   * discarding either device's edits.
+   */
   async syncProgress(userId,local,merge){
     const remote=await this.request("progress",{},userId);
     let merged=merge(local,validateProgress(remote.payload||blankProgress())),revision=remote.revision||0;
