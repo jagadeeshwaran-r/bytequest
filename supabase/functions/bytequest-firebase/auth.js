@@ -1,26 +1,40 @@
 import {jwtVerify,decodeProtectedHeader,importX509} from "jose";
 const certificateUrl="https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
-export function certificateResolver(fetchImpl=fetch){
+/**
+ * Cache Google's public certificates and their imported verification keys.
+ * Every JWT still undergoes signature, issuer, audience and claim validation.
+ * Imported keys are discarded whenever the certificate set is refreshed.
+ */
+export function certificateResolver(fetchImpl=fetch,{importKey=importX509,clock=Date.now}={}){
   let cache=null,expires=0,lastFetch=0,pending=null;
+  const imported=new Map();
   return async header=>{
     if(header.alg!=="RS256"||typeof header.kid!=="string"||!header.kid||header.kid.length>200)throw new Error("Invalid token header");
-    const now=Date.now();
-    if(!cache||now>=expires||(!cache[header.kid]&&now-lastFetch>30000)){
+    const now=clock();
+    if(!cache||now>=expires||(!Object.hasOwn(cache,header.kid)&&now-lastFetch>30000)){
       if(!pending)pending=(async()=>{
-        lastFetch=Date.now();
+        lastFetch=clock();
         const response=await fetchImpl(certificateUrl,{signal:AbortSignal.timeout(5000)});
         if(!response.ok)throw new Error("Identity verification temporarily unavailable");
         const certs=await response.json();
         if(!certs||typeof certs!=="object"||Array.isArray(certs))throw new Error("Invalid identity keys");
         cache=certs;
+        imported.clear();
         const maxAge=Number(response.headers.get("cache-control")?.match(/max-age=(\d+)/)?.[1]||300);
-        expires=Date.now()+Math.max(30,Math.min(maxAge,86400))*1000;
+        expires=clock()+Math.max(30,Math.min(maxAge,86400))*1000;
       })().finally(()=>{pending=null;});
       await pending;
     }
-    const certificate=cache?.[header.kid];
+    const certificate=cache&&Object.hasOwn(cache,header.kid)?cache[header.kid]:null;
     if(typeof certificate!=="string")throw new Error("Unknown token signing key");
-    return importX509(certificate,"RS256");
+    // Share only a public verification key, never a verified identity or JWT.
+    if(imported.has(header.kid))return imported.get(header.kid);
+    const key=Promise.resolve().then(()=>importKey(certificate,"RS256"));
+    if(imported.size<32)imported.set(header.kid,key);
+    try{return await key;}catch(error){
+      if(imported.get(header.kid)===key)imported.delete(header.kid);
+      throw error;
+    }
   };
 }
 const resolveCertificate=certificateResolver();

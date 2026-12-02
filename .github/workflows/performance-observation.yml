@@ -1,0 +1,21 @@
+name: Public performance observation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-performance-observation
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Observe public HTTP response times
+        run: node scripts/performance-probe.mjs
