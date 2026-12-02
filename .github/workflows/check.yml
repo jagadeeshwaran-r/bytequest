@@ -18,3 +18,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node scripts/build-java.mjs
       - run: node tests/verify.mjs
+
+      - name: Check authenticated HTTP integration
+        run: node tests/authenticated-http-e2e.mjs
+      - name: Check staging browser test syntax
+        run: |
+          node --check tests/e2e/staging-settings.mjs
+          node --check tests/e2e/authenticated-staging.mjs
