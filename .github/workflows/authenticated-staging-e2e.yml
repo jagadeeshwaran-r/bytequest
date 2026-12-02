@@ -1,0 +1,41 @@
+name: Authenticated staging browser E2E
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: authenticated-staging-e2e
+  cancel-in-progress: false
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: authenticated-staging
+    env:
+      E2E_PLAYWRIGHT_ROOT: ${{ runner.temp }}/e2e-tools
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install pinned browser tooling outside the application tree
+        run: |
+          npm install --prefix "$E2E_PLAYWRIGHT_ROOT" --no-save --no-package-lock --ignore-scripts playwright@1.65.1
+          "$E2E_PLAYWRIGHT_ROOT/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run authenticated browser and API journeys (staging only)
+        env:
+          E2E_ALLOW_MUTATIONS: staging-only
+          E2E_STAGE_SITE: ${{ vars.E2E_STAGE_SITE }}
+          E2E_STAGE_SUPABASE_URL: ${{ vars.E2E_STAGE_SUPABASE_URL }}
+          E2E_STAGE_FIREBASE_PROJECT: ${{ vars.E2E_STAGE_FIREBASE_PROJECT }}
+          E2E_STAGE_FIREBASE_KEY: ${{ vars.E2E_STAGE_FIREBASE_KEY }}
+          E2E_STAGE_PUBLISHABLE_KEY: ${{ vars.E2E_STAGE_PUBLISHABLE_KEY }}
+          E2E_UID_A: ${{ vars.E2E_UID_A }}
+          E2E_UID_B: ${{ vars.E2E_UID_B }}
+          E2E_EMAIL_A: ${{ secrets.E2E_EMAIL_A }}
+          E2E_EMAIL_B: ${{ secrets.E2E_EMAIL_B }}
+          E2E_AUTH_A: ${{ secrets.E2E_AUTH_A }}
+          E2E_AUTH_B: ${{ secrets.E2E_AUTH_B }}
+        run: node tests/e2e/authenticated-staging.mjs
