@@ -1,13 +1,27 @@
+/**
+ * Firebase browser session adapter. Restores Google authentication and exposes owner-bound
+ * identity tokens. The backend independently verifies every authenticated request.
+ */
+/**
+ * Validate the expected browser-safe Firebase configuration shape.
+ */
 export function validFirebaseConfig(config){
   return !!config && /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(config.projectId)
     && config.authDomain===config.projectId+".firebaseapp.com"
     && /^AIza[A-Za-z0-9_-]{30,50}$/.test(config.apiKey)
     && /^1:\d+:web:[a-zA-Z0-9]+$/.test(config.appId);
 }
+/**
+ * Convert an SDK user into the stable project-qualified identity used for local account
+ * partitioning.
+ */
 export function firebaseIdentity(user,projectId){
   if(!user||typeof user.uid!=="string"||!user.uid.length||user.uid.length>128)return null;
   return {id:"firebase:"+projectId+":"+user.uid,email:user.email||"",user_metadata:{full_name:String(user.displayName||"Java explorer")}};
 }
+/**
+ * Map known Firebase errors to user-facing text without exposing raw SDK diagnostics.
+ */
 export function firebaseAuthMessage(error){
   const messages={
     "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups for ProSolver and try again. On mobile, open ProSolver directly in Safari or Chrome.",
@@ -29,6 +43,10 @@ async function loadFirebase(){
   ]);
   return {...app,...auth};
 }
+/**
+ * Manage SDK initialization, sign-in, sign-out and token acquisition for a single browser
+ * session.
+ */
 export class FirebaseSession{
   constructor(config,onChange=()=>{},{loadSdk=loadFirebase}={}){
     this.config=config;this.onChange=onChange;this.loadSdk=loadSdk;this.auth=null;this.firebaseUser=null;this.ready=false;this.user=null;
@@ -60,6 +78,10 @@ export class FirebaseSession{
     if(this.firebaseUser!==user||this.user?.id!==ownerId)throw new Error('Your account changed. Account removal was cancelled.');
   }
   async signOut(){if(this.auth)await this.sdk.signOut(this.auth);}
+  /**
+   * Return a token only if the same account is active both before and after the asynchronous
+   * SDK call.
+   */
   async tokenFor(ownerId,force=false){
     const user=this.firebaseUser;
     if(!user||this.user?.id!==ownerId)throw new Error("Your account changed. Please retry saving.");
