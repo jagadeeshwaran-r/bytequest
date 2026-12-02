@@ -110,3 +110,61 @@ body:has(#mapView:not([hidden]))::before{opacity:.38}
  #mapView .library-progress{grid-template-columns:auto 76px;column-gap:8px}
  #mapView .library-progress progress{width:76px}
 }
+
+
+/* Approved reference: one surface, two desktop rows and equal-height controls. */
+#mapView .library-toolbar{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:18px 20px;margin-bottom:12px;min-width:0;box-sizing:border-box}
+#mapView .library-toolbar .library-heading{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr) auto;align-items:center!important;gap:20px!important;margin:0 0 18px!important;min-width:0}
+#mapView .library-toolbar .library-progress{display:flex;align-items:center;gap:12px;width:100%;min-width:0;box-sizing:border-box;padding-right:20px;border-right:1px solid var(--border);min-height:38px}
+#mapView .library-toolbar .library-progress>div{display:contents}
+#mapView .library-toolbar .library-solved-label{order:1;white-space:nowrap;color:var(--text);font:500 15px/1.3 var(--font-sans,system-ui)}
+#mapView .library-toolbar .library-progress strong{font-size:17px;letter-spacing:-.025em;font-weight:700}
+#mapView .library-toolbar #libraryProgressNote{order:3;font-size:13px;white-space:nowrap;color:var(--muted)}
+#mapView .library-toolbar .library-progress progress{order:2;width:auto;min-width:32px;max-width:148px;height:9px;flex:1 1 148px}
+#mapView .library-filter-tabs{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none}
+#mapView .library-filter-tabs::-webkit-scrollbar{display:none}
+#mapView .library-filter-tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 11px;white-space:nowrap;flex:0 0 auto;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--text);font:600 13px/1.4 var(--font-sans,system-ui);cursor:pointer;box-shadow:none}
+#mapView .library-filter-tab svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#mapView .library-filter-tab:hover{background:var(--surface-2)}
+#mapView .library-filter-tab[aria-pressed="true"]{background:var(--primary-fill);color:var(--primary-ink)}
+#mapView .library-filter-tab[aria-expanded="true"],#mapView .library-filter-tab.has-filter{border-color:var(--border);background:var(--surface-2)}
+#mapView .library-filter-value{max-width:70px;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:var(--muted)}
+#mapView .library-toolbar .library-heading-actions{gap:10px;justify-self:end;margin:0;width:auto;flex-wrap:nowrap}
+#mapView .library-toolbar :is(.library-secondary,.library-pick){height:38px;min-height:38px;padding:0 15px;border-radius:10px;font:600 13px/1.4 var(--font-sans,system-ui);gap:9px}
+#mapView .library-toolbar .library-pick svg,#mapView .library-toolbar .library-secondary svg{width:16px;height:16px}
+#mapView .library-toolbar .filters{padding:0!important;border:0!important;margin:0!important;display:grid;grid-template-columns:minmax(0,1fr) 148px;gap:15px!important;align-items:center}
+#mapView .library-toolbar .catalog-search-wrap{min-width:0;max-width:none}
+#mapView .library-toolbar .catalog-search-wrap .search-box{height:42px!important;min-height:42px!important;border-radius:11px;padding:8px 13px}
+#mapView .library-toolbar .catalog-search-wrap input{font-size:13px}
+#mapView .library-toolbar #librarySort{width:100%;min-width:0!important;max-width:none!important;height:42px!important;border-radius:11px!important;font-size:13px;padding:8px 13px!important}
+#mapView .library-filter-panel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--border);margin-top:14px;padding-top:12px}
+#mapView .library-filter-field{display:flex;align-items:center;gap:10px;max-width:100%;min-width:0;color:var(--muted);font:500 12px/1.4 var(--font-sans,system-ui)}
+#mapView .library-filter-field select{min-width:130px;max-width:min(260px,55vw);height:36px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:500 12px var(--font-sans,system-ui)}
+#mapView .library-clear-filter,#mapView .library-list-link{font:500 12px var(--font-sans,system-ui);color:var(--text);background:transparent;border:0;padding:8px;border-radius:6px;cursor:pointer}
+#mapView .library-clear-filter:hover,#mapView .library-list-link:hover{background:var(--surface-2)}
+#mapView .library-toolbar :is(button,select,a):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(min-width:1181px) and (max-width:1380px){
+ #mapView .library-toolbar .library-heading{gap:12px!important;grid-template-columns:minmax(0,1fr) minmax(0,2.05fr) auto}
+ #mapView .library-toolbar .library-progress{padding-right:12px;gap:8px}
+ #mapView .library-filter-tab{padding-inline:7px;gap:5px;font-size:12px}
+ #mapView .library-toolbar :is(.library-secondary,.library-pick){padding-inline:11px;font-size:12px}
+}
+@media(max-width:1180px){
+ #mapView .library-toolbar .library-heading{grid-template-columns:minmax(0,1fr) auto;gap:12px!important}
+ #mapView .library-toolbar .library-progress{border-right:0;padding-right:0;width:auto;max-width:360px}
+ #mapView .library-filter-tabs{grid-column:1/-1;grid-row:2;justify-content:flex-start;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}
+ #mapView .library-toolbar .library-heading-actions{grid-column:2;grid-row:1}
+}
+@media(max-width:620px){
+ #mapView .library-toolbar{padding:10px;border-radius:12px}
+ #mapView .library-toolbar .library-heading{gap:9px!important;margin-bottom:10px!important}
+ #mapView .library-toolbar .library-progress{gap:6px;flex-wrap:wrap}
+ #mapView .library-toolbar .library-solved-label,#mapView .library-toolbar .library-progress strong{font-size:12px}
+ #mapView .library-toolbar .library-progress progress{flex:1 1 45px;height:6px;max-width:75px}
+ #mapView .library-toolbar #libraryProgressNote{font-size:11px}
+ #mapView .library-toolbar .library-heading-actions{gap:5px}
+ #mapView .library-toolbar :is(.library-secondary,.library-pick){padding:0 7px;gap:4px;font-size:11px}
+ #mapView .library-toolbar .filters{grid-template-columns:minmax(0,1fr) 112px;gap:7px!important}
+ #mapView .library-filter-tab{padding:6px 9px;font-size:12px}
+ #mapView .library-toolbar #librarySort{font-size:11px;padding-inline:7px!important}
+}
