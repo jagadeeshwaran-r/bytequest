@@ -180,6 +180,10 @@ try{
     await openProblem(a2);
     await a2.page.waitForFunction(value=>document.querySelector("#codeEditor")?.value===value,aDraft);
     assert.equal(await b.page.locator("#codeEditor").inputValue(),bDraft);
+    await a2.page.setViewportSize({width:390,height:844});
+    await a2.page.locator("#codeEditor").waitFor();
+    assert.equal(await a2.page.locator("#codeEditor").inputValue(),aDraft);
+    await a2.page.setViewportSize({width:1280,height:720});
   });
 
   await step("Offline draft recovery and cross-device reconciliation",async()=>{
@@ -246,6 +250,38 @@ try{
     assert.equal(ref.revision,revision);
     assert.equal(ref.reference,source);
     assert.equal((await api(b,"submission-list",{problemId:id})).unlocked,true);
+  });
+
+  await step("Real compiler error, runtime error, deadline and four-language verified submissions",async()=>{
+    const common={problemId:id,revision,shared:false,scope:"complete"};
+    const failures=[
+      ["class Solution { int sum( }","compile_error"],
+      ["class Solution { int sum(int a,int b){throw new RuntimeException();} }","runtime_error"],
+      ["class Solution { int sum(int a,int b){while(true){} } }","time_limit_exceeded"],
+    ];
+    for(const [source,status] of failures){
+      await delay(5500);
+      const result=await api(b,"submission-create",{...common,language:"java",source,nonce:randomUUID()});
+      assert.equal(result.accepted,false);
+      assert.equal(result.status,status);
+      assert.equal((await api(b,"submission-history",{problemId:id})).users.length,1);
+    }
+    const native={
+      python:"def sum(a,b):\\n    return a+b\\n",
+      c:"int sum(int a,int b){return a+b;}",
+      cpp:"int sum(int a,int b){return a+b;}",
+    };
+    native.python=native.python.replaceAll("\\n","\n");
+    for(const [language,source] of Object.entries(native)){
+      await delay(5500);
+      const result=await api(b,"submission-create",{...common,language,source,nonce:randomUUID()});
+      assert.equal(result.accepted,true);
+      assert.equal(result.verificationScope,"complete");
+      assert.equal(result.total,3);
+      assert.match(result.compiler,new RegExp("^isolated-"+language+"-"));
+      await api(a,"submission-read",{id:result.submission.id},403);
+    }
+    assert.equal((await api(b,"submission-history",{problemId:id})).users.length,4);
   });
 
   await step("Profile refresh, calendar and leaderboard load after accepted solve",async()=>{
