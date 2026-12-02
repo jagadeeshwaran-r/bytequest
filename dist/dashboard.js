@@ -155,7 +155,9 @@ async render(){
  }
 
  draw(series){
-  const $=this.$,chart=$('frequencyChart'),baseKeys=series[0].data.keys,w=900,left=38,top=20,plotH=175;
+  const $=this.$,chart=$('frequencyChart'),baseKeys=series[0].data.keys,w=900,left=38,top=20,plotH=$('graphRange')?125:175;
+  const chartHeight=plotH+50;
+  chart.setAttribute('viewBox','0 0 '+w+' '+chartHeight);
   const mode=this.displayMode||$('graphMode').value,measure=$('graphMeasure')?.value==='cumulative'?'cumulative':'period';
   const visible=visiblePeriodCount(baseKeys,mode),today=new Date().toISOString().slice(0,10);
   const toggle=$('graphForecast'),toggleLabel=toggle?.closest('.graph-forecast-toggle');
@@ -212,10 +214,10 @@ async render(){
    }
   }
   if(this.rhythmMotion)svg+='</g>';
-  keys.forEach((key,i)=>{if(i===0||i===keys.length-1||i%Math.ceil(keys.length/7)===0)svg+='<text x="'+x(i)+'" y="221" text-anchor="middle">'+h(key.length===10?key.slice(5):key.length===7?key.slice(-2):key)+'</text>';});
-  if(!visible)svg+='<text x="460" y="105" text-anchor="middle" class="graph-no-data">This period is in the future</text>';
-  else if(!projectionDays&&lines.every(s=>s.data.total===0))svg+='<text x="460" y="105" text-anchor="middle" class="graph-no-data">No accepted solves in this period</text>';
-  svg+='<line id="chartCrosshair" class="chart-crosshair" x1="38" x2="38" y1="16" y2="200" visibility="hidden"/>';
+  keys.forEach((key,i)=>{if(i===0||i===keys.length-1||i%Math.ceil(keys.length/7)===0)svg+='<text x="'+x(i)+'" y="'+(chartHeight-4)+'" text-anchor="middle">'+h(key.length===10?key.slice(5):key.length===7?key.slice(-2):key)+'</text>';});
+  if(!visible)svg+='<text x="460" y="'+(top+plotH/2)+'" text-anchor="middle" class="graph-no-data">This period is in the future</text>';
+  else if(!projectionDays&&lines.every(s=>s.data.total===0))svg+='<text x="460" y="'+(top+plotH/2)+'" text-anchor="middle" class="graph-no-data">No accepted solves in this period</text>';
+  svg+='<line id="chartCrosshair" class="chart-crosshair" x1="38" x2="38" y1="16" y2="'+(top+plotH+5)+'" visibility="hidden"/>';
   if(!this.rhythmMotion||this.lastChartSvg!==svg){chart.innerHTML=svg;this.lastChartSvg=svg;this.rhythmMotion?.updated();}
   else chart.querySelector('#chartCrosshair')?.setAttribute('visibility','hidden');
   chart.setAttribute('tabindex','0');

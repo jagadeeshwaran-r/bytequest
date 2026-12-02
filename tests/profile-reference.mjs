@@ -63,9 +63,9 @@ assert.ok(renderer.includes('class="profile-summary-grid"'));
 assert.ok(renderer.includes('class="profile-bottom-grid"'));
 assert.ok(readFileSync('dist/community.js','utf8').includes("querySelector('.profile-bottom-grid').insertAdjacentHTML('beforeend',analyticsMarkup)"));
 
-assert.ok(unified.includes('grid-template-columns:minmax(0,1fr) auto;align-items:center!important'));
-assert.ok(unified.includes('#graphRange{grid-column:2;grid-row:1;justify-self:end}'));
-assert.ok(unified.includes('.rhythm-advanced{grid-column:1/-1;grid-row:2;justify-self:start;width:100%}'));
+assert.ok(unified.includes('grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center!important'));
+assert.ok(unified.includes('#graphRange{grid-column:4;grid-row:1;justify-self:end}'));
+assert.ok(unified.includes('.rhythm-advanced{grid-column:2;grid-row:1;justify-self:end;width:auto}'));
 assert.ok(unified.includes('.chart-filters{display:contents!important}'));
 assert.ok(unified.includes('padding-inline:16px!important'),'Retain mobile gutters');
 assert.ok(page.includes('profile-unified.css?v=1&amp;polish=1&amp;spacing=1'));
@@ -79,3 +79,17 @@ assert.ok(html.includes('aria-label="Choose solving calendar year"'),'Year picke
 assert.ok(html.includes('calendar-key-idle')&&html.includes('calendar-key-active'),'Keep activity legend');
 assert.ok(page.includes('spacing=1&amp;calendar-minimal=1'));
 console.log('PASS: minimal calendar captions and preserved year navigation.');
+
+assert.ok(unified.includes('padding:16px!important;margin:0!important'));
+assert.ok(unified.includes('grid-column:3;grid-row:1;justify-self:end;display:block'));
+assert.ok(unified.includes('.comparison-controls:has(.friend-picker[open])'));
+assert.ok(unified.includes('grid-column:1/-1;grid-row:3;justify-self:stretch'));
+assert.ok(unified.includes('grid-template-columns:minmax(0,1fr) auto;gap:6px!important'));
+const compactAnalytics=JSON.parse(readFileSync('dist/profile-analytics.js','utf8').split('export const analyticsMarkup=')[1].trim().slice(0,-1));
+assert.ok(compactAnalytics.indexOf('class="comparison-controls"')<compactAnalytics.indexOf('id="graphLegend"'));
+assert.ok(compactAnalytics.includes('viewBox="0 0 900 175"'));
+const compactDashboard=readFileSync('dist/dashboard.js','utf8');
+assert.ok(compactDashboard.includes("plotH=$('graphRange')?125:175"));
+assert.ok(compactDashboard.includes("chart.setAttribute('viewBox','0 0 '+w+' '+chartHeight)"));
+assert.ok(page.includes('calendar-minimal=1&amp;density=1'));
+console.log('PASS: compact profile layout, header comparison controls and chart dimensions.');
