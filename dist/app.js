@@ -1,3 +1,4 @@
+import {createFrameTask,createCatalogSnapshot} from "./render-budget.js?v=1";
 import {sortCatalog,catalogPage,pickUnsolved,readBookmarks,recentAttempts} from './library-discovery.js?v=1';
 import {profileAvatar,publicProfileHref} from './profile-view.js?v=workbench-1';
 import {mountSubmissions,requestSubmission,runtimeLabel,memoryLabel} from './submissions.js?v=verification-evidence-1&public-unlock=2&public-default=1&community=1&showcase=1';
@@ -143,28 +144,38 @@ function highlight(source,braces=null) {
   for(const m of source.matchAll(regex)) { out+=paint(source.slice(last,m.index),last); const type=m[1]?"comment":m[2]?"string":m[3]?"keyword":m[4]?"type":"number"; out+='<span class="tok-'+type+'">'+paint(m[0],m.index)+"</span>"; last=m.index+m[0].length; }
   return out+paint(source.slice(last),last)+"\n";
 }
-let lastEditorSource=null,lastBraceKey=null;
+let lastEditorSource=null,lastBraceKey=null,lastSelection=null,lastLineCount=0;
 function updatePairOverlay(force=false){
  const editor=$("codeEditor");
- const braces=document.activeElement===editor?matchingCurlyBraces(editor.value,editor.selectionStart,language,editor.selectionEnd):null;
+ const focused=document.activeElement===editor;
+ const selection=focused?language+":"+editor.selectionStart+":"+editor.selectionEnd:"blur";
+ if(!force&&lastEditorSource===editor.value&&lastSelection===selection)return;
+ lastSelection=selection;
+ const braces=focused?matchingCurlyBraces(editor.value,editor.selectionStart,language,editor.selectionEnd):null;
  const key=braces?braces.open+":"+braces.close:"none";
  if(!force&&lastEditorSource===editor.value&&lastBraceKey===key)return;
  lastEditorSource=editor.value;lastBraceKey=key;
  $("codeHighlight").firstElementChild.innerHTML=highlight(editor.value,braces);
  syncScroll();
 }
-function updateEditor(){
- updatePairOverlay(true);
- $("lineNumbers").textContent=$("codeEditor").value.split("\n").map((_,i)=>i+1).join("\n");
-}
+// Input handlers save immediately; only visual work is batched.
+const editorFrame=createFrameTask(()=>{
+ updatePairOverlay();
+ const count=$("codeEditor").value.split("\n").length;
+ if(count!==lastLineCount){
+   $("lineNumbers").textContent=Array.from({length:count},(_,i)=>i+1).join("\n");
+   lastLineCount=count;
+ }
+});
+function updateEditor(){editorFrame.flush();}
 for(const eventName of ["focus","blur","keyup","click","mouseup","select"]){
- $("codeEditor").addEventListener(eventName,()=>updatePairOverlay());
+ $("codeEditor").addEventListener(eventName,()=>editorFrame.schedule());
 }
 document.addEventListener("selectionchange",()=>{
- if(document.activeElement===$("codeEditor"))updatePairOverlay();
+ if(document.activeElement===$("codeEditor"))editorFrame.schedule();
 });
 function syncScroll(){ $("codeHighlight").scrollTop=$("codeEditor").scrollTop; $("codeHighlight").scrollLeft=$("codeEditor").scrollLeft; $("lineNumbers").scrollTop=$("codeEditor").scrollTop; }
-function saveDraft(){state.drafts[draftId()]=$("codeEditor").value;touch("drafts",draftId());persist();updateEditor();if(results){results=null;renderTests();$("resultOutput").replaceChildren();}}
+function saveDraft(){state.drafts[draftId()]=$("codeEditor").value;touch("drafts",draftId());persist();editorFrame.schedule();if(results){results=null;renderTests();$("resultOutput").replaceChildren();}}
 $("codeEditor").addEventListener("input",saveDraft);
 $("codeEditor").addEventListener("scroll",syncScroll);
 $("codeEditor").addEventListener("keydown",event=>{
@@ -695,7 +706,10 @@ function refreshSolveLists(){
   renderSolveLists($("solve-listsView"),problems,state.solved,accountHistoryStatus,changeProblem,selectedSolveList(location.hash));
 }
 function renderMap(){
-  refreshSolveLists();loadLibraryBookmarks();refreshLibraryCompanies();syncLibraryTabs();
+  refreshSolveLists();
+  // The visible route renders the latest model when the library is opened.
+  if($("mapView").hidden)return;
+  loadLibraryBookmarks();refreshLibraryCompanies();syncLibraryTabs();
   const pattern=$("patternFilter").value,technique=$("techniqueFilter").value;
   const query=$("searchInput").value.trim().toLowerCase(),topic=$("topicFilter").value,level=$("difficultyFilter").value,status=$("statusFilter").value,company=$("libraryCompany").value;
   const numbers=new Map(problems.map((p,i)=>[p.id,i+1])),recent=recentAttempts(state.activity),attempted=new Set(recent);
@@ -1055,6 +1069,7 @@ async function syncCloud(){
 // Public catalog loading must never depend on Firebase sign-in or profile requests.
 // Start with the cached library for instant paint, then revalidate in the background.
 let lastCatalogRevalidation=0;
+const appliedCatalog=createCatalogSnapshot();
 async function refreshCatalog({force=false}={}){
   const status=$("catalogSyncStatus"),button=$("refreshProblemCatalog");
   if(!cloud.enabled){
@@ -1066,6 +1081,12 @@ async function refreshCatalog({force=false}={}){
   try{
     const next=await cloud.publicCatalog({force});
     if(!Array.isArray(next)||!next.length)throw new Error("The public catalog was empty.");
+    const snapshot=appliedCatalog.prepare(next);
+    if(!snapshot.changed){
+      status.textContent=force?"Published catalog updated":"Problem catalog loaded";
+      status.dataset.state="ready";
+      return true;
+    }
     // Before the remote catalog loads, current may be the bundled Two Sum
     // placeholder. Prefer the deep link or saved problem rather than losing it.
     const selected=new URLSearchParams(location.search).get('problem')||state.current||current?.id;
@@ -1085,6 +1106,7 @@ async function refreshCatalog({force=false}={}){
       try{history.replaceState(history.state,'',selectedProblemUrl(location.href,current.id));}catch{}
     }
     renderPractice();updateStats();route();
+    appliedCatalog.commit(snapshot.signature);
     status.textContent=force?"Published catalog updated":"Problem catalog loaded";
     status.dataset.state="ready";
     return true;
