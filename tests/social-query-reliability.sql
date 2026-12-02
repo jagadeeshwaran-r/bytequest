@@ -98,8 +98,8 @@ BEGIN
 
     -- Populate a thread with bounded, timestamped fixture rows; check both directions.
     INSERT INTO public.bytequest_chat_messages(sender,recipient,client_nonce,body,created_at)
-    SELECT b,a,gen_random_uuid(),'page-' || n,clock_timestamp()-interval '5 minutes'
-    FROM generate_series(1,110) AS n;
+    SELECT b,a,gen_random_uuid(),'page-' || g.i,clock_timestamp()-interval '5 minutes'
+    FROM generate_series(1,110) AS g(i);
     cursor_id := mid;
     FOREACH n IN ARRAY ARRAY[50,50,10] LOOP
         r := public.bytequest_chat('fixture:a','chat-thread',jsonb_build_object('target',b,'after',cursor_id));
