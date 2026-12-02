@@ -1,3 +1,8 @@
+/**
+ * Authenticated HTTP boundary for the Edge Function. Validates origin, request size,
+ * identity, action and maintenance policy before dispatching to account-scoped services.
+ * Client-supplied ownership and role flags are not trusted.
+ */
 import {requiresJavaStructures} from './domain/java-structures.js';
 import {liveEventResponse} from './live-stream.js';
 import {submitSolution} from './submissions.js';
@@ -7,7 +12,14 @@ import {buildTests} from "./domain/judge.js";
 import {validateProblem} from "./domain/catalog.js";
 import {validateProgress,blankProgress} from "./domain/progress.js";
 import {maintenanceState,publicMaintenanceStatus,maintenanceAdminResponse,validateMaintenanceSettings,maintenanceBlocksAction} from "./domain/maintenance.js";
+/**
+ * An intentional HTTP failure with a user-safe message and explicit status code.
+ */
 export class HttpError extends Error{constructor(status,message){super(message);this.status=status;}}
+/**
+ * Read and validate bounded JSON request data before action dispatch. Reject unsupported
+ * content types, oversized payloads and non-object bodies.
+ */
 async function readBody(req){
   if(!req.headers.get("content-type")?.toLowerCase().startsWith("application/json"))throw new HttpError(415,"Send JSON data.");
   const declared=Number(req.headers.get("content-length"));if(declared>1200000)throw new HttpError(413,"The request is too large.");
@@ -19,6 +31,10 @@ async function readBody(req){
   if(!body||typeof body!=="object"||Array.isArray(body))throw new HttpError(400,"Send a JSON object.");return body;
 }
 function integer(value,max=Number.MAX_SAFE_INTEGER){return Number.isSafeInteger(value)&&value>=0&&value<=max;}
+/**
+ * Construct the HTTP handler with injected authentication, persistence and judge
+ * dependencies. Each request derives its owner from the verified identity.
+ */
 export function createHandler({projectId,allowedOrigins,verifyToken,db,privateJudge,isolatedJudge,onlineJudge,deleteFirebaseAccount,benchmarkJudge,allowExternalHiddenJudge=false}){
   return async req=>{
     const origin=req.headers.get("origin");
