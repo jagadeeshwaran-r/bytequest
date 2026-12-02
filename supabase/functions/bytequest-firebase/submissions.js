@@ -35,7 +35,7 @@ export function validateSubmission(body){
  * @returns {Promise<object>} Submission verdict and verification metadata.
  * @throws {HttpError} On invalid input, stale revision or conflicting retry.
  */
-export async function submitSolution({owner,body,db,benchmarkJudge,privateJudge,allowExternalHiddenJudge=false}){
+export async function submitSolution({owner,body,db,benchmarkJudge,privateJudge,isolatedJudge,allowExternalHiddenJudge=false}){
  const data=validateSubmission(body),existing=await db.existingSubmission(owner,data.nonce);
  if(existing){
   const wasPublicOnly=existing.benchmark_version==='bq-public-only-v1';
@@ -52,12 +52,22 @@ export async function submitSolution({owner,body,db,benchmarkJudge,privateJudge,
  // This explicit option verifies *published public cases only* on the server.
  // It cannot assert hidden-suite acceptance or earn a private-suite benchmark.
  const publicOnly=data.scope==='public';
- if(hasHidden&&!publicOnly&&!privateJudge?.ready&&!allowExternalHiddenJudge)throw new HttpError(503,'This problem requires a configured private Java judge. Hidden cases remain private by default.');
- if(hasHidden&&data.language!=='java')throw new HttpError(400,'Private test submissions currently support Java only.');
+ if(!isolatedJudge&&hasHidden&&!publicOnly&&!privateJudge?.ready&&!allowExternalHiddenJudge)throw new HttpError(503,'This problem requires a configured private Java judge. Hidden cases remain private by default.');
+ if(hasHidden&&data.language!=='java'&&!isolatedJudge)throw new HttpError(400,'Private test submissions currently support Java only.');
  if(hasHidden&&!publicOnly&&!row.hidden?.length)throw new HttpError(503,'The private suite is unavailable. No acceptance was recorded.');
+ if(isolatedJudge&&!isolatedJudge.ready)throw new HttpError(503,'The isolated judge is not configured. No verified submission was recorded.');
+ if(isolatedJudge&&hasHidden&&!publicOnly&&Number(row.content.hiddenCount||0)>0&&Number(row.content.hiddenCount)!==row.hidden.length)throw new HttpError(503,'The private suite is incomplete. No acceptance was recorded.');
  if(!await db.claimOnlineRun(owner))throw new HttpError(429,'Wait 5 seconds between submissions. Online execution allows up to 60 runs per hour.');
  let result;
- if(publicOnly){
+ if(isolatedJudge){
+  const cases=publicOnly?row.content.tests:[...row.content.tests,...(row.hidden||[])];
+  const verdict=await isolatedJudge.run(data.source,row.content,cases,data.language);
+  if(!verdict.accepted)return {...verdict,verificationScope:publicOnly?'public':'complete'};
+  if(verdict.status!=='accepted'||verdict.total!==cases.length||verdict.passed!==cases.length||!cases.length)
+   throw new HttpError(503,'The isolated judge returned an incomplete verdict.');
+  result={...verdict,benchmarkVersion:publicOnly?'bq-public-only-v1':verdict.benchmarkVersion,
+    message:publicOnly?'All published public cases passed in the isolated judge. Hidden cases were not checked.':verdict.message};
+ }else if(publicOnly){
   const verdict=await benchmarkJudge.run(data.source,row.content,row.content.tests,'java',{publicCasesOnly:true});
   if(!verdict.accepted)return {...verdict,verificationScope:'public'};
   result={...verdict,verificationScope:'public',
