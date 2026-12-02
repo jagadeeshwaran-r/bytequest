@@ -19,7 +19,7 @@ async function readBody(req){
   if(!body||typeof body!=="object"||Array.isArray(body))throw new HttpError(400,"Send a JSON object.");return body;
 }
 function integer(value,max=Number.MAX_SAFE_INTEGER){return Number.isSafeInteger(value)&&value>=0&&value<=max;}
-export function createHandler({projectId,allowedOrigins,verifyToken,db,privateJudge,onlineJudge,deleteFirebaseAccount,benchmarkJudge,allowExternalHiddenJudge=false}){
+export function createHandler({projectId,allowedOrigins,verifyToken,db,privateJudge,isolatedJudge,onlineJudge,deleteFirebaseAccount,benchmarkJudge,allowExternalHiddenJudge=false}){
   return async req=>{
     const origin=req.headers.get("origin");
     const headers={"Content-Type":"application/json","Cache-Control":"no-store","Vary":"Origin"};
@@ -75,7 +75,7 @@ export function createHandler({projectId,allowedOrigins,verifyToken,db,privateJu
         if(body.announcementsAfter!=null&&(!Number.isSafeInteger(body.announcementsAfter)||body.announcementsAfter<0))throw new HttpError(400,'Invalid update cursor.');
         return liveEventResponse({req:new Request(req.url,{method:'POST',headers:req.headers,signal:req.signal,body:JSON.stringify({after:body.after??null,announcementsAfter:body.announcementsAfter??null})}),headers,owner:identity.id,db});
       }
-      if(action==='submission-create')return reply(200,await submitSolution({owner:identity.id,body,db,benchmarkJudge,privateJudge,allowExternalHiddenJudge}));
+      if(action==='submission-create')return reply(200,await submitSolution({owner:identity.id,body,db,benchmarkJudge,privateJudge,isolatedJudge,allowExternalHiddenJudge}));
       if(action==="avatar-upload"){await db.uploadAvatar(identity.id,avatarBytes(body.image));return reply(200,await db.community(identity.id,"self",{}));}
       if(communityActions.has(action))return reply(200,await db.community(identity.id,action,validateCommunity(action,body)));
       if(action==="native-run"){
@@ -90,13 +90,13 @@ export function createHandler({projectId,allowedOrigins,verifyToken,db,privateJu
         return reply(200,await onlineJudge.run(body.source,row.content,cases,body.language));
       }
       if(action==="hidden-submit"){
-        if(!privateJudge?.ready)throw new HttpError(503,"Private Java judging is not connected yet. Use Run for public practice cases. Hidden inputs remain private.");
+        if(!(isolatedJudge||privateJudge)?.ready)throw new HttpError(503,"Private Java judging is not connected yet. Use Run for public practice cases. Hidden inputs remain private.");
         if(typeof body.problemId!=="string"||! /^[a-z][a-z0-9-]{1,63}$/.test(body.problemId)||typeof body.source!=="string"||body.source.length>60000)throw new HttpError(400,"Choose a valid problem and Java solution.");
         const row=await db.privateProblem(body.problemId);
         if(!row||!row.hidden?.length)throw new HttpError(404,"No private test suite exists for this published problem.");
         if(body.revision!==row.revision)throw new HttpError(409,"This problem was corrected. Reload it before submitting.");
         if(!await db.claimJudge(identity.id))throw new HttpError(429,"Please wait 30 seconds between private submissions.");
-        return reply(200,await privateJudge.run(body.source,row.content,row.hidden));
+        return reply(200,await (isolatedJudge||privateJudge).run(body.source,row.content,row.hidden,'java'));
       }
       if(action==="account"){
         const [progress,admin]=await Promise.all([db.progress(identity.id),db.isEditor(identity.id)]);

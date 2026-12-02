@@ -1,0 +1,26 @@
+name: Dedicated judge staging smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: judge-staging
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Check real sandbox verdicts with synthetic code only
+        env:
+          BYTEQUEST_ISOLATED_JUDGE_URL: ${{ secrets.BYTEQUEST_ISOLATED_JUDGE_URL }}
+          BYTEQUEST_ISOLATED_JUDGE_KEY: ${{ secrets.BYTEQUEST_ISOLATED_JUDGE_KEY }}
+          BYTEQUEST_ISOLATED_JAVA_ID: ${{ vars.BYTEQUEST_ISOLATED_JAVA_ID }}
+          BYTEQUEST_ISOLATED_PYTHON_ID: ${{ vars.BYTEQUEST_ISOLATED_PYTHON_ID }}
+          BYTEQUEST_ISOLATED_C_ID: ${{ vars.BYTEQUEST_ISOLATED_C_ID }}
+          BYTEQUEST_ISOLATED_CPP_ID: ${{ vars.BYTEQUEST_ISOLATED_CPP_ID }}
+        run: node scripts/isolated-judge-smoke.mjs
