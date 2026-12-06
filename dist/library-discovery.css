@@ -112,66 +112,162 @@ body:has(#mapView:not([hidden]))::before{opacity:.38}
 }
 
 
-/* Approved reference: one surface, two desktop rows and equal-height controls. */
-#mapView .library-toolbar{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:9px 14px;margin-bottom:6px;min-width:0;box-sizing:border-box}
-#mapView .library-toolbar .library-heading{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr) auto;align-items:center!important;gap:14px!important;margin:0 0 8px!important;min-width:0}
-#mapView .library-toolbar .library-progress{display:flex;align-items:center;gap:12px;width:100%;min-width:0;box-sizing:border-box;padding-right:20px;border-right:1px solid var(--border);min-height:32px}
-#mapView .library-toolbar .library-progress>div{display:contents}
-#mapView .library-toolbar .library-solved-label{order:1;white-space:nowrap;color:var(--text);font:500 15px/1.3 var(--font-sans,system-ui)}
-#mapView .library-toolbar .library-progress strong{font-size:17px;letter-spacing:-.025em;font-weight:700}
-#mapView .library-toolbar #libraryProgressNote{order:3;font-size:13px;white-space:nowrap;color:var(--muted)}
-#mapView .library-toolbar .library-progress progress{order:2;width:auto;min-width:32px;max-width:148px;height:6px;flex:1 1 148px}
-#mapView .library-filter-tabs{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none}
-#mapView .library-filter-tabs::-webkit-scrollbar{display:none}
-#mapView .library-filter-tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:5px 10px;white-space:nowrap;flex:0 0 auto;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--text);font:600 13px/1.4 var(--font-sans,system-ui);cursor:pointer;box-shadow:none}
-#mapView .library-filter-tab svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#mapView .library-filter-tab:hover{background:var(--surface-2)}
-#mapView .library-filter-tab[aria-pressed="true"]{background:var(--primary-fill);color:var(--primary-ink)}
-#mapView .library-filter-tab[aria-expanded="true"],#mapView .library-filter-tab.has-filter{border-color:var(--border);background:var(--surface-2)}
-#mapView .library-filter-value{max-width:70px;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:var(--muted)}
-#mapView .library-toolbar .library-heading-actions{gap:10px;justify-self:end;margin:0;width:auto;flex-wrap:nowrap}
-#mapView .library-toolbar :is(.library-secondary,.library-pick){height:32px;min-height:32px;padding:0 12px;border-radius:8px;font:600 13px/1.4 var(--font-sans,system-ui);gap:9px}
-#mapView .library-toolbar .library-pick svg,#mapView .library-toolbar .library-secondary svg{width:16px;height:16px}
-#mapView .library-toolbar .filters{padding:0!important;border:0!important;margin:0!important;display:grid;grid-template-columns:minmax(0,1fr) 148px;gap:10px!important;align-items:center}
-#mapView .library-toolbar .catalog-search-wrap{min-width:0;max-width:none}
-#mapView .library-toolbar .catalog-search-wrap .search-box{height:34px!important;min-height:34px!important;border-radius:8px;padding:4px 11px;box-sizing:border-box}
-#mapView .library-toolbar .catalog-search-wrap input{font-size:13px}
-#mapView .library-toolbar #librarySort{width:100%;min-width:0!important;max-width:none!important;height:34px!important;min-height:34px!important;border-radius:8px!important;font-size:13px;padding:4px 11px!important;box-sizing:border-box}
-#mapView .library-filter-panel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--border);margin-top:8px;padding-top:8px}
-#mapView .library-filter-field{display:flex;align-items:center;gap:10px;max-width:100%;min-width:0;color:var(--muted);font:500 12px/1.4 var(--font-sans,system-ui)}
-#mapView .library-filter-field select{min-width:130px;max-width:min(260px,55vw);height:36px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:500 12px var(--font-sans,system-ui)}
-#mapView .library-clear-filter,#mapView .library-list-link{font:500 12px var(--font-sans,system-ui);color:var(--text);background:transparent;border:0;padding:8px;border-radius:6px;cursor:pointer}
-#mapView .library-clear-filter:hover,#mapView .library-list-link:hover{background:var(--surface-2)}
-#mapView .library-toolbar :is(button,select,a):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-@media(min-width:1181px) and (max-width:1380px){
- #mapView .library-toolbar .library-heading{gap:12px!important;grid-template-columns:minmax(0,1fr) minmax(0,2.05fr) auto}
- #mapView .library-toolbar .library-progress{padding-right:12px;gap:8px}
- #mapView .library-filter-tab{padding-inline:7px;gap:5px;font-size:12px}
- #mapView .library-toolbar :is(.library-secondary,.library-pick){padding-inline:11px;font-size:12px}
+/* Minimal catalog: heading/progress above one compact control row. */
+#mapView .library-toolbar {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  margin-bottom: 12px;
+  min-width: 0;
 }
-@media(max-width:1180px){
- #mapView .library-toolbar .library-heading{grid-template-columns:minmax(0,1fr) auto;gap:12px!important}
- #mapView .library-toolbar .library-progress{border-right:0;padding-right:0;width:auto;max-width:360px}
- #mapView .library-filter-tabs{grid-column:1/-1;grid-row:2;justify-content:flex-start;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}
- #mapView .library-toolbar .library-heading-actions{grid-column:2;grid-row:1}
+#mapView .library-toolbar .library-heading {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap;
+  gap: 8px 16px !important;
+  margin: 0 0 10px !important;
 }
-@media(max-width:620px){
- #mapView .library-toolbar{padding:8px;border-radius:12px}
- #mapView .library-toolbar .library-heading{gap:8px!important;margin-bottom:8px!important}
- #mapView .library-toolbar .library-progress{gap:6px;flex-wrap:wrap}
- #mapView .library-toolbar .library-solved-label,#mapView .library-toolbar .library-progress strong{font-size:12px}
- #mapView .library-toolbar .library-progress progress{flex:1 1 45px;height:6px;max-width:75px}
- #mapView .library-toolbar #libraryProgressNote{font-size:11px}
- #mapView .library-toolbar .library-heading-actions{gap:5px}
- #mapView .library-toolbar :is(.library-secondary,.library-pick){padding:0 7px;gap:4px;font-size:11px}
- #mapView .library-toolbar .filters{grid-template-columns:minmax(0,1fr) 112px;gap:7px!important}
- #mapView .library-filter-tab{padding:6px 9px;font-size:12px}
- #mapView .library-toolbar #librarySort{font-size:11px;padding-inline:7px!important}
+#mapView .library-heading .library-title {
+  margin: 0;
+  color: var(--text);
+  font: 600 20px/1.35 var(--font-sans, system-ui);
+  letter-spacing: -.025em;
 }
-
-/* Preserve useful status feedback; remove the empty spacer only. */
-#mapView .catalog-meta:not(:has(#visibleProblemCount:not([hidden]))):not(:has(#catalogSyncStatus[data-state="error"])){display:none!important}
-@media(max-width:620px){
- #mapView .library-toolbar :is(.library-secondary,.library-pick,.library-filter-tab){min-height:36px}
- #mapView .library-toolbar .catalog-search-wrap .search-box,#mapView .library-toolbar #librarySort{height:38px!important;min-height:38px!important}
+#mapView .library-toolbar .library-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+#mapView .library-toolbar .library-progress > div { display: contents; }
+#mapView .library-toolbar .library-solved-label {
+  order: 1;
+  white-space: nowrap;
+  color: var(--text);
+  font: 500 13px/1.4 var(--font-sans, system-ui);
+}
+#mapView .library-toolbar .library-progress strong { font-size: 13px; font-weight: 600; }
+#mapView .library-toolbar .library-progress progress { order: 2; width: 80px; height: 5px; flex: 0 0 80px; }
+#mapView .library-toolbar #libraryProgressNote { order: 3; font-size: 12px; white-space: nowrap; color: var(--muted); }
+#mapView .library-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+#mapView .library-filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#mapView .library-filter-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 4px 2px;
+  white-space: nowrap;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 500 13px/1.4 var(--font-sans, system-ui);
+  cursor: pointer;
+  box-shadow: none;
+}
+#mapView .library-filter-tab:hover { color: var(--text); }
+#mapView .library-filter-tab[aria-pressed="true"],
+#mapView .library-filter-tab[aria-expanded="true"],
+#mapView .library-filter-tab.has-filter {
+  border-bottom-color: var(--primary-fill);
+  color: var(--text);
+}
+#mapView .library-filter-value { max-width: 65px; overflow: hidden; text-overflow: ellipsis; font-size: 10px; }
+#mapView .library-toolbar .filters {
+  display: flex;
+  flex: 1 1 400px;
+  justify-content: flex-end;
+  flex-wrap: wrap !important;
+  align-items: center;
+  gap: 6px !important;
+  min-width: 0;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+#mapView .library-toolbar .catalog-search-wrap { flex: 1 1 145px !important; min-width: 0; max-width: 320px; }
+#mapView .library-toolbar .catalog-search-wrap .search-box {
+  height: 36px !important;
+  min-height: 36px !important;
+  border-radius: 6px;
+  padding: 4px 9px;
+  box-sizing: border-box;
+}
+#mapView .library-toolbar .catalog-search-wrap input { font-size: 13px; min-width: 0; }
+#mapView .library-toolbar #librarySort {
+  flex: 0 1 112px !important;
+  min-width: 0 !important;
+  max-width: 112px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  border-radius: 6px !important;
+  padding: 4px 8px !important;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+#mapView .library-toolbar .filters .library-filter-tab,
+#mapView .library-toolbar .library-pick {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  box-sizing: border-box;
+}
+#mapView .library-toolbar .filters .library-filter-tab:is([aria-expanded="true"], .has-filter) { border-color: var(--text); }
+#mapView .library-toolbar .library-pick { width: 36px; flex: 0 0 36px; justify-content: center; padding: 0; }
+#mapView .library-toolbar .filters .library-filter-tab svg,
+#mapView .library-toolbar .library-pick svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#mapView .library-toolbar .library-pick:hover:not(:disabled) { background: var(--surface-2); }
+#mapView .library-filter-panel { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px; }
+#mapView .library-filter-field { display: flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; color: var(--muted); font: 500 12px/1.4 var(--font-sans, system-ui); }
+#mapView .library-filter-field select { min-width: 130px; max-width: min(260px, 55vw); height: 36px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: 500 12px var(--font-sans, system-ui); }
+#mapView .library-clear-filter,
+#mapView .library-list-link { font: 500 12px var(--font-sans, system-ui); color: var(--text); background: transparent; border: 0; padding: 8px; border-radius: 6px; cursor: pointer; }
+#mapView .library-clear-filter:hover,
+#mapView .library-list-link:hover { background: var(--surface-2); }
+#mapView .library-toolbar :is(button, select, a, input):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#mapView .catalog-meta:not(:has(#visibleProblemCount:not([hidden]))):not(:has(#catalogSyncStatus[data-state="error"])) { display: none !important; }
+@media (max-width: 900px) {
+  #mapView .library-controls { flex-wrap: wrap; gap: 6px; }
+  #mapView .library-filter-tabs { width: 100%; }
+  #mapView .library-toolbar .filters { flex: 1 1 100%; justify-content: flex-start; }
+  #mapView .library-toolbar .catalog-search-wrap { max-width: none; }
+}
+@media (max-width: 620px) {
+  #mapView .library-heading .library-title { font-size: 18px; }
+  #mapView .library-toolbar .library-progress { gap: 6px; }
+  #mapView .library-toolbar .library-progress progress { width: 48px; flex-basis: 48px; }
+  #mapView .library-filter-tabs { gap: 14px; }
+  #mapView .library-toolbar .catalog-search-wrap { flex-basis: 100% !important; }
+  #mapView .library-toolbar .catalog-search-wrap .search-box,
+  #mapView .library-toolbar #librarySort { height: 40px !important; min-height: 40px !important; }
+  #mapView .library-toolbar .filters .library-filter-tab,
+  #mapView .library-toolbar .library-pick { height: 40px; min-height: 40px; }
+  #mapView .library-toolbar .library-pick { width: 40px; flex-basis: 40px; }
 }
