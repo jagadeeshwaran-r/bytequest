@@ -20,13 +20,12 @@ for(const id of ['libraryPick','librarySort','libraryCompany','libraryProgressBa
 assert.ok(app.includes('prosolver.bookmarks.v1:"+storageKey'));
 assert.ok(html.includes('library-discovery.css?v=1&amp;compact-header=1'));
 assert.ok(html.includes('<span id="catalogCount" hidden></span>'),'Keep the count available to updateStats without a visible badge');
-assert.ok(html.includes('<h2 class="sr-only">Problems</h2>'));
-assert.ok(readFileSync('dist/library-discovery.css','utf8').includes('#mapView .library-heading h2.sr-only'));
+assert.ok(html.includes('<h2 class="library-title">Problems</h2>'));
 assert.ok(readFileSync('dist/library-discovery.css','utf8').includes('#mapView #catalogCount[hidden]{display:none!important}'));
 assert.ok(app.includes('"ArrowDown","ArrowUp"'));
 assert.ok(app.includes('accountHistoryStatus==="ready"'));
 assert.ok(html.indexOf('id="libraryProgressBar"')<html.indexOf('id="libraryContinue"'));
-assert.ok(html.indexOf('id="libraryPick"')<html.indexOf('id="searchInput"'));
+assert.ok(html.indexOf('id="searchInput"')<html.indexOf('id="libraryPick"'));
 assert.ok(html.includes('aria-label="Continue last problem"'));
 assert.ok(app.indexOf('class="library-status-col"')<app.indexOf('class="library-title-col"'));
 assert.ok(!app.includes('<small class="problem-points">'),'Scoring stays out of the compact table');
@@ -34,8 +33,7 @@ console.log('PASS: ProSolver catalog discovery, pagination, owner-local bookmark
 
 const polish=readFileSync('dist/library-discovery.css','utf8');
 const motion=readFileSync('dist/reference-motion.js','utf8');
-assert.ok(polish.includes('grid-template-columns:auto minmax(0,140px)'),'Align the longer progress track with the solved count');
-assert.ok(polish.includes('grid-column:2;grid-row:1;width:140px'));
+assert.ok(polish.includes('width: 80px; height: 5px; flex: 0 0 80px'),'Compact progress track');
 assert.ok(polish.includes(':root[data-theme=dark] #mapView .problem-table .company-logo{background:#dedede'),'Dim only the dark-mode company tile, not its image');
 assert.ok(polish.includes('@media(min-width:901px)'));
 assert.ok(polish.includes('position:sticky;top:var(--catalog-header-offset,90px);z-index:30'));
@@ -58,23 +56,26 @@ assert.ok(app.includes('button.setAttribute("aria-expanded",String(openLibraryFi
 assert.ok(app.includes('showLibraryFilter(openLibraryFilter===key?null:key)'));
 assert.ok(app.includes('libraryTabs.find(button=>button.dataset.libraryTab===key)?.focus()'));
 assert.ok(polish.includes('.library-filter-tab[aria-pressed="true"]'));
-assert.ok(polish.includes('overflow-x:auto;scrollbar-width:thin'));
+assert.ok(/overflow-x:\s*auto;\s*scrollbar-width:\s*thin/.test(polish));
 assert.ok(html.includes('polish=1&amp;tabs=2'));
 console.log('PASS: tabbed catalog toolbar, existing filter controls, keyboard dismissal and mobile tab scrolling.');
 
 assert.ok(html.includes('id="librarySolvedSuffix" hidden'));
 assert.ok(app.includes('$("librarySolvedSuffix").hidden=!ready'),'Never imply complete solve history while syncing');
-assert.ok(polish.includes('grid-template-columns:minmax(0,1fr) minmax(0,1.85fr) auto'),'Desktop progress, tabs and actions share a row');
-assert.ok(polish.includes('grid-template-columns:minmax(0,1fr) 148px'),'Search and sort share second row');
 assert.ok(html.includes('account-menu=1&amp;catalog-tabs=2'),'Retain merged account menu asset version');
-
-assert.ok(polish.includes('padding:9px 14px;margin-bottom:6px'),'Compact toolbar outer padding');
-assert.ok(polish.includes('gap:14px!important;margin:0 0 8px!important'),'Reduce row separation');
-assert.ok(polish.includes('height:32px;min-height:32px;padding:0 12px'),'Compact action buttons');
-assert.ok(polish.includes('height:34px!important;min-height:34px!important'),'Compact search and sort');
-assert.ok(polish.includes('height:38px!important;min-height:38px!important'),'Retain larger mobile search controls');
-assert.ok(html.includes('tabs=2&amp;density=1'),'Refresh compact toolbar stylesheet');
-console.log('PASS: compact two-row catalog toolbar and responsive controls.');
+assert.ok(html.includes('toolbar=3'),'Refresh minimal toolbar stylesheet');
+const tabsMarkup=html.match(/<nav class="library-filter-tabs"[\s\S]*?<\/nav>/)[0];
+assert.ok(!tabsMarkup.includes('<svg'),'Text-only navigation');
+assert.ok(!tabsMarkup.includes('data-library-tab="difficulty"'),'Difficulty belongs with search filters');
+assert.match(html, /data-library-tab="difficulty"[^>]*>[\s\S]*?<span>Filter<\/span>/);
+assert.match(html, /id="libraryPick"[^>]*aria-label="Pick a random unsolved problem"[^>]*>[\s\S]*?<\/svg><\/button>/);
+assert.match(html, /<div data-library-field="lists" hidden><button id="libraryContinue"/);
+assert.match(polish, /\.library-toolbar\s*\{\s*background: transparent;\s*border: 0;/);
+assert.match(polish, /\.library-controls\s*\{\s*display: flex;/);
+assert.ok(polish.includes('height: 36px !important;'));
+assert.ok(polish.includes('@media (max-width: 620px)'));
+assert.ok(polish.includes('height: 40px !important;'));
+console.log('PASS: minimal toolbar, text tabs, accessible shuffle, retained resume and responsive controls.');
 
 // Formatting must preserve the functional catalog contract and caller-owned data.
 assert.deepEqual(rows.map(p => p.id), ['a1', 'b2', 'c3']);
